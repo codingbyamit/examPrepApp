@@ -33,6 +33,9 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-20 md:pb-0">
 
+    <!-- Global Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
     <!-- Custom In-App Confirmation Modal (No window.alert / window.confirm) -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
@@ -45,7 +48,7 @@
         </div>
     </div>
 
-    <!-- Top Header & 7-Tab Navigation -->
+    <!-- Top Header & Desktop 7-Tab Navigation -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
             <div class="flex items-center justify-between gap-3">
@@ -62,188 +65,133 @@
                     </div>
                 </button>
 
-                <button type="button" data-action="toggle-lang" class="px-3.5 py-2 min-h-[44px] rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold transition flex items-center gap-1.5 shrink-0">
-                    <span>🌐</span>
-                    <span class="lang-toggle-text">हिन्दी में बदलें</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-action="toggle-lang" class="px-3.5 py-2 min-h-[44px] rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+                        <span>🌐</span>
+                        <span class="lang-toggle-text">हिन्दी में बदलें</span>
+                    </button>
+                    <button type="button" data-tab="settings" class="md:hidden w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-lg transition shrink-0" aria-label="Settings" title="Settings">
+                        <span>⚙️</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- Desktop 7 Navigation Tabs (>=768px) -->
-            <nav class="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" aria-label="Main Navigation">
+            <!-- Desktop Navigation Bar -->
+            <nav class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Primary Navigation">
                 <button type="button" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
                     <span>🏠</span><span data-i18n="navDashboard">Dashboard</span>
                 </button>
-                <button type="button" data-tab="test" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                <button type="button" data-tab="test" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
                     <span>📝</span><span data-i18n="navTest">Mock Test</span>
                 </button>
-                <button type="button" data-tab="pdf" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                <button type="button" data-tab="pdf" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
                     <span>📄</span><span data-i18n="navPdf">Upload PDF</span>
                 </button>
-                <button type="button" data-tab="ai" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                <button type="button" data-tab="ai" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
                     <span>✨</span><span data-i18n="navAi">AI Generator</span>
                 </button>
-                <button type="button" data-tab="bank" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                <button type="button" data-tab="bank" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
                     <span>📚</span><span data-i18n="navBank">Question Bank</span>
-                    <span id="badge-bank" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">30</span>
+                    <span id="badge-bank" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700">30</span>
                 </button>
-                <button type="button" data-tab="revision" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                <button type="button" data-tab="revision" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
                     <span>🎯</span><span data-i18n="navRevision">Revision Bank</span>
-                    <span id="badge-revision" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 hidden">0</span>
+                    <span id="badge-rev" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700">0</span>
                 </button>
-                <button type="button" data-tab="settings" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                <button type="button" data-tab="settings" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
                     <span>⚙️</span><span data-i18n="navSettings">Settings</span>
                 </button>
             </nav>
         </div>
     </header>
 
-    <!-- Mobile Fixed Bottom Touch Navigation Bar (<768px, APK / Capacitor Ready) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] mobile-bottom-nav" aria-label="Mobile Navigation">
-        <div class="flex items-center justify-between gap-1 px-2 pt-1.5 overflow-x-auto no-scrollbar">
-            <button type="button" data-tab="dashboard" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-indigo-600 bg-indigo-50 font-bold transition">
-                <span class="text-lg leading-none">🏠</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navDashboard">Dashboard</span>
+    <!-- Mobile Fixed Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg mobile-bottom-nav px-1.5 pt-1.5" aria-label="Mobile Navigation">
+        <div class="flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-tab="dashboard" class="mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-indigo-600 bg-indigo-50 font-bold transition">
+                <span class="text-base leading-none">🏠</span>
+                <span class="text-[10px] truncate max-w-[60px]" data-i18n="navDashboard">Dashboard</span>
             </button>
-            <button type="button" data-tab="test" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
-                <span class="text-lg leading-none">📝</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navTest">Mock Test</span>
+            <button type="button" data-tab="test" class="mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-slate-500 font-semibold transition">
+                <span class="text-base leading-none">📝</span>
+                <span class="text-[10px] truncate max-w-[60px]" data-i18n="navTest">Mock Test</span>
             </button>
-            <button type="button" data-tab="pdf" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
-                <span class="text-lg leading-none">📄</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navPdf">Upload PDF</span>
+            <button type="button" data-tab="pdf" class="mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-slate-500 font-semibold transition">
+                <span class="text-base leading-none">📄</span>
+                <span class="text-[10px] truncate max-w-[60px]" data-i18n="navPdf">Upload PDF</span>
             </button>
-            <button type="button" data-tab="ai" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
-                <span class="text-lg leading-none">✨</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navAi">AI Generator</span>
+            <button type="button" data-tab="ai" class="mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-slate-500 font-semibold transition">
+                <span class="text-base leading-none">✨</span>
+                <span class="text-[10px] truncate max-w-[60px]" data-i18n="navAi">AI Generator</span>
             </button>
-            <button type="button" data-tab="bank" class="mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
-                <span class="text-lg leading-none">📚</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navBank">Question Bank</span>
-                <span id="mob-badge-bank" class="absolute top-0.5 right-1 px-1 text-[9px] font-bold rounded-full bg-indigo-100 text-indigo-700">30</span>
+            <button type="button" data-tab="bank" class="mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-slate-500 font-semibold transition">
+                <span class="text-base leading-none">📚</span>
+                <span class="text-[10px] truncate max-w-[60px]" data-i18n="navBank">Bank</span>
+                <span id="mob-badge-bank" class="absolute top-0.5 right-1 px-1 py-0.2 text-[9px] font-bold rounded-full bg-indigo-100 text-indigo-700">30</span>
             </button>
-            <button type="button" data-tab="revision" class="mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
-                <span class="text-lg leading-none">🎯</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navRevision">Revision Bank</span>
-                <span id="mob-badge-revision" class="absolute top-0.5 right-1 px-1 text-[9px] font-bold rounded-full bg-rose-100 text-rose-700 hidden">0</span>
-            </button>
-            <button type="button" data-tab="settings" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
-                <span class="text-lg leading-none">⚙️</span>
-                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navSettings">Settings</span>
+            <button type="button" data-tab="revision" class="mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-slate-500 font-semibold transition">
+                <span class="text-base leading-none">🎯</span>
+                <span class="text-[10px] truncate max-w-[60px]" data-i18n="navRevision">Revision</span>
+                <span id="mob-badge-rev" class="hidden absolute top-0.5 right-1 px-1 py-0.2 text-[9px] font-bold rounded-full bg-rose-100 text-rose-700">0</span>
             </button>
         </div>
     </nav>
 
-    <!-- Main Content: 7 Static Tab Views -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Main App Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
 
         <!-- ==================== TAB 1: DASHBOARD ==================== -->
         <section id="view-dashboard" class="tab-view space-y-6">
+            <!-- 4 KPI Stat Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statTotal">Total Questions</p>
                     <p id="stat-total" class="text-3xl font-extrabold text-slate-900 mt-1">30</p>
-                    <p id="stat-breakdown" class="text-xs text-indigo-600 font-semibold mt-1">30 Built-in • 0 PDF/AI</p>
+                    <p id="stat-breakdown" class="text-xs text-slate-500 mt-1 font-medium">30 Built-in • 0 PDF/AI</p>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statTests">Tests Completed</p>
-                    <p id="stat-tests" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
-                    <p class="text-xs text-slate-500 font-medium mt-1" data-i18n="statCbt">CBT Sessions</p>
+                    <p id="stat-tests" class="text-3xl font-extrabold text-indigo-600 mt-1">0</p>
+                    <p class="text-xs text-slate-500 mt-1 font-medium" data-i18n="statCbt">CBT Sessions</p>
                 </div>
-                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statAvgAcc">Average Accuracy</p>
-                    <p id="stat-avg-acc" class="text-3xl font-extrabold text-emerald-600 mt-1">--</p>
-                    <p class="text-xs text-slate-500 font-medium mt-1" data-i18n="statAccHint">Across submitted tests</p>
+                    <p id="stat-acc" class="text-3xl font-extrabold text-emerald-600 mt-1">0%</p>
+                    <p class="text-xs text-slate-500 mt-1 font-medium" data-i18n="statAccHint">Across submitted tests</p>
                 </div>
-                <button type="button" data-tab="revision" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-left hover:border-rose-300 transition">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statRevision">Revision Bank</p>
-                    <p id="stat-revision" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
-                    <p class="text-xs text-rose-600 font-semibold mt-1" data-i18n="statWeakHint">Weak questions &rarr;</p>
+                <button type="button" data-tab="revision" class="bg-white hover:bg-rose-50/40 rounded-2xl border border-slate-200 hover:border-rose-200 p-5 shadow-sm text-left transition">
+                    <p class="text-xs font-bold uppercase tracking-wider text-rose-600" data-i18n="statRevision">Revision Bank</p>
+                    <p id="stat-rev" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                    <p class="text-xs text-rose-600 mt-1 font-semibold" data-i18n="statWeakHint">Weak questions →</p>
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-xl font-bold text-slate-900" data-i18n="dashMockTitle">Quick Start CBT Mock Test</h2>
-                            <p class="text-sm text-slate-500" data-i18n="dashMockSub">Real ICAR T-3 / T-4 exam interface with live timer &amp; negative marking</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" data-tab="pdf" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-                                📄 <span data-i18n="navPdf">Upload PDF</span>
-                            </button>
-                            <button type="button" data-tab="ai" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
-                                ✨ <span data-i18n="navAi">AI Generator</span>
-                            </button>
-                        </div>
+            <!-- Quick Start CBT Mock Test Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="dashMockTitle">Quick Start CBT Mock Test</h2>
+                        <p class="text-sm text-slate-500" data-i18n="dashMockSub">Real ICAR T-3 / T-4 exam interface with live timer &amp; negative marking</p>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="dash-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
-                            <select id="dash-subject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
-                        </div>
-                        <div>
-                            <label for="dash-source" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSource">Source</label>
-                            <select id="dash-source" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
-                                <option value="all" data-i18n="srcAll">All Questions</option>
-                                <option value="builtin" data-i18n="srcBuiltin">Built-in Only</option>
-                                <option value="custom" data-i18n="srcCustom">Only PDF / Custom Questions</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="dash-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
-                            <select id="dash-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
-                                <option value="10">10</option>
-                                <option value="20" selected>20</option>
-                                <option value="30">30</option>
-                                <option value="50">50</option>
-                                <option value="ALL" data-i18n="optAllAvail">All Available</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                        <p id="dash-avail-text" class="text-xs font-semibold text-slate-500"></p>
-                        <button type="button" data-action="dash-start" class="w-full sm:w-auto px-6 py-3.5 min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-200 transition">
-                            ▶ <span data-i18n="btnStartMock">Start Mock Test</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
-                    <h3 class="text-base font-bold text-slate-900 mb-3" data-i18n="recentTests">Recent Test History</h3>
-                    <div id="dash-history" class="space-y-2.5 flex-1 overflow-y-auto max-h-64 pr-1"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: MOCK TEST (CBT) ==================== -->
-        <section id="view-test" class="tab-view hidden space-y-6">
-            <!-- Setup / Idle Screen -->
-            <div id="test-idle-view" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-2xl mx-auto space-y-6">
-                <div class="text-center space-y-2">
-                    <div class="text-4xl">📝</div>
-                    <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="testSetupTitle">Configure CBT Mock Test</h2>
-                    <p class="text-sm text-slate-500" data-i18n="testSetupSub">Choose your subject, source, and question count to start a timed CBT session.</p>
+                    <span id="dash-avail-pill" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">30 available</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="setup-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
-                        <select id="setup-subject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                        <label for="dash-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
+                        <select id="dash-subject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
                     </div>
                     <div>
-                        <label for="setup-source" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSource">Source</label>
-                        <select id="setup-source" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        <label for="dash-source" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSource">Source</label>
+                        <select id="dash-source" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
                             <option value="all" data-i18n="srcAll">All Questions</option>
                             <option value="builtin" data-i18n="srcBuiltin">Built-in Only</option>
                             <option value="custom" data-i18n="srcCustom">Only PDF / Custom Questions</option>
                         </select>
                     </div>
                     <div>
-                        <label for="setup-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
-                        <select id="setup-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        <label for="dash-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
+                        <select id="dash-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
                             <option value="10">10</option>
                             <option value="20" selected>20</option>
                             <option value="30">30</option>
@@ -253,17 +201,66 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs font-semibold text-slate-700">
-                    <div class="flex items-center gap-2"><span>⏱️</span><span id="setup-timer-info">60 sec per question</span></div>
-                    <div class="flex items-center gap-2"><span>⚖️</span><span id="setup-neg-info">Marking: +1 / -0.25</span></div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p id="setup-avail-text" class="text-xs font-semibold text-slate-500"></p>
-                    <button type="button" data-action="setup-start" class="w-full sm:w-auto px-7 py-3.5 min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-200 transition">
-                        ▶ <span data-i18n="btnStartExam">Start Exam</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" data-action="dash-start" id="dash-start-btn" class="px-6 py-3 min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition disabled:opacity-50">
+                        ▶ <span data-i18n="btnStartMock">Start Mock Test</span>
+                    </button>
+                    <button type="button" data-tab="pdf" class="px-5 py-3 min-h-[48px] rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm transition">
+                        📄 <span data-i18n="navPdf">Upload PDF</span>
+                    </button>
+                    <button type="button" data-tab="ai" class="px-5 py-3 min-h-[48px] rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-sm transition">
+                        ✨ <span data-i18n="navAi">AI Generator</span>
                     </button>
                 </div>
+            </div>
+
+            <!-- Recent Test History -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <h3 class="text-base font-bold text-slate-900" data-i18n="recentTests">Recent Test History</h3>
+                <div id="dash-history" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MOCK TEST (CBT) ==================== -->
+        <section id="view-test" class="tab-view hidden space-y-6">
+            <!-- Idle / Setup Screen -->
+            <div id="test-idle-view" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-3xl mx-auto space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="testSetupTitle">Configure CBT Mock Test</h2>
+                        <p class="text-sm text-slate-500" data-i18n="testSetupSub">Choose your subject, source, and question count to start a timed CBT session.</p>
+                    </div>
+                    <span id="setup-avail-pill" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">30 available</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="setup-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
+                        <select id="setup-subject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                    </div>
+                    <div>
+                        <label for="setup-source" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSource">Source</label>
+                        <select id="setup-source" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            <option value="all" data-i18n="srcAll">All Questions</option>
+                            <option value="builtin" data-i18n="srcBuiltin">Built-in Only</option>
+                            <option value="custom" data-i18n="srcCustom">Only PDF / Custom Questions</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="setup-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
+                        <select id="setup-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 min-h-[44px] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="ALL" data-i18n="optAllAvail">All Available</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" data-action="setup-start" id="setup-start-btn" class="w-full sm:w-auto px-7 py-3 min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition disabled:opacity-50">
+                    ▶ <span data-i18n="btnStartExam">Start Exam</span>
+                </button>
             </div>
 
             <!-- Active CBT Exam -->
@@ -405,6 +402,12 @@
                     <p class="text-sm text-slate-500" data-i18n="pdfSub">Upload ICAR PYQ papers, MCQ PDFs, or study notes. Extracted questions are immediately saved to your local Question Bank.</p>
                 </div>
 
+                <!-- Live Gemini API Status Banner for PDF Extraction -->
+                <div id="pdf-api-status-banner" class="rounded-xl p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-semibold bg-amber-50 border-amber-200 text-amber-900">
+                    <span id="pdf-api-status-text">⚠️ No Gemini API Key in Settings — Offline parser active. Add your free key in Settings for 100% clean Hindi PDF extraction!</span>
+                    <button type="button" data-tab="settings" id="pdf-api-settings-btn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0 self-start sm:self-auto transition">⚙️ Open Settings</button>
+                </div>
+
                 <!-- STATIC DROPZONE + NATIVE FILE INPUT OVERLAY + NATIVE LABEL BUTTON -->
                 <div class="space-y-3">
                     <div id="pdfDropzone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/80 hover:bg-indigo-50/30 rounded-2xl p-8 text-center transition">
@@ -463,6 +466,19 @@
                             <label for="pdf-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" data-i18n="pdfSubjTag">Subject Tag</label>
                             <select id="pdf-subject" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
                         </div>
+                    </div>
+
+                    <!-- Hindi / Scanned PDF Vision Mode Selector -->
+                    <div class="bg-white rounded-xl border border-indigo-100 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <label for="pdf-engine" class="block text-xs font-bold uppercase tracking-wider text-indigo-700" data-i18n="pdfEngineLbl">PDF Reading Engine (Hindi / Scanned Fix)</label>
+                            <p class="text-[11px] text-slate-500" data-i18n="pdfEngineSub">Vision Mode reads pages as images via Gemini AI for 100% clean Devanagari Hindi.</p>
+                        </div>
+                        <select id="pdf-engine" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="auto" selected>Auto (Vision for Hindi/Scanned — Recommended)</option>
+                            <option value="vision">Force Vision Mode (Best for Hindi PDFs)</option>
+                            <option value="text">Fast Text Mode (English Text PDFs)</option>
+                        </select>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
@@ -688,6 +704,9 @@
                         <button type="button" data-action="api-test" id="api-test-btn" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition disabled:opacity-50" data-i18n="btnTestKey">Test Key</button>
                         <button type="button" data-action="api-clear" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition" data-i18n="btnClearKey">Clear Key</button>
                     </div>
+
+                    <!-- Inline API Test Feedback Box -->
+                    <div id="api-test-feedback" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
                 </div>
 
                 <!-- Exam Preferences -->
@@ -769,7 +788,8 @@
             HISTORY: 'icar_v7_history',
             NEG_MARK: 'icar_v7_negmark',
             TIME_PER_Q: 'icar_v7_timeperq',
-            API_KEY: 'icar_v7_api_key'
+            API_KEY: 'icar_v7_api_key',
+            API_MODEL: 'icar_v7_api_model'
         };
 
         const SUBJECTS = [
@@ -815,6 +835,8 @@
                 pdfFrom: 'From Page', pdfTo: 'To Page', pdfMode: 'Extraction Mode',
                 pdfModeMcq: 'Extract Existing MCQs from PDF', pdfModeNotes: 'Generate MCQs from Study Notes PDF',
                 pdfSubjTag: 'Subject Tag', btnExtractPdf: 'Extract & Save Questions', btnStopPdf: 'Stop & Keep Extracted',
+                pdfEngineLbl: 'PDF Reading Engine (Hindi / Scanned Fix)',
+                pdfEngineSub: 'Vision Mode reads pages as images via Gemini AI for 100% clean Devanagari Hindi.',
                 pdfSavedNote: 'Automatically stored in your browser\'s local storage. You can remove any question below.',
                 btnTestPdfNow: 'Test These PDF Questions Now', btnOpenBank: 'Open Question Bank', btnExport: 'Export JSON',
                 aiTitle: 'AI Question Generator (Bilingual)',
@@ -876,6 +898,8 @@
                 pdfFrom: 'पेज से', pdfTo: 'पेज तक', pdfMode: 'एक्सट्रैक्शन मोड',
                 pdfModeMcq: 'PDF से मौजूदा MCQ निकालें', pdfModeNotes: 'स्टडी नोट्स PDF से नए MCQ बनाएं',
                 pdfSubjTag: 'विषय टैग', btnExtractPdf: 'प्रश्न निकालें और सेव करें', btnStopPdf: 'रोकें और निकाले गए सेव रखें',
+                pdfEngineLbl: 'PDF रीडिंग इंजन (हिन्दी / स्कैन फिक्स)',
+                pdfEngineSub: 'विज़न मोड पेज को इमेज के रूप में पढ़ता है जिससे हिन्दी मात्राएं 100% साफ़ आती हैं।',
                 pdfSavedNote: 'सभी प्रश्न आपके ब्राउज़र के लोकल स्टोरेज में अपने आप सेव हो गए हैं। आप नीचे से किसी भी प्रश्न को हटा सकते हैं।',
                 btnTestPdfNow: 'इन PDF प्रश्नों का टेस्ट दें', btnOpenBank: 'प्रश्न बैंक खोलें', btnExport: 'JSON एक्सपोर्ट',
                 aiTitle: 'AI प्रश्न जनरेटर (द्विभाषी)',
@@ -957,10 +981,11 @@
             tab: 'dashboard',
             lang: 'en',
             apiKey: '',
+            apiModel: 'gemini-2.5-flash',
             negMark: 0.25,
             timePerQ: 60,
             questions: BUILTIN_QUESTIONS.map(q => JSON.parse(JSON.stringify(q))),
-            revision: {}, // map of questionId -> mistakeCount
+            revision: {},
             history: [],
             storageEngine: 'localStorage',
             pdfDoc: null,
@@ -999,8 +1024,8 @@
             document.querySelectorAll('.mob-nav-btn').forEach(btn => {
                 const isActive = btn.getAttribute('data-tab') === tabName;
                 btn.className = isActive
-                    ? 'mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-indigo-600 bg-indigo-50 font-bold transition'
-                    : 'mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition';
+                    ? 'mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-indigo-600 bg-indigo-50 font-bold transition'
+                    : 'mob-nav-btn relative min-w-[54px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-slate-500 font-semibold transition';
             });
 
             renderCurrentTabSafely();
@@ -1010,6 +1035,7 @@
             try {
                 if (state.tab === 'dashboard') renderDashboard();
                 else if (state.tab === 'test') renderTestSetupInfo();
+                else if (state.tab === 'pdf') renderPdfApiStatus();
                 else if (state.tab === 'bank') renderBank();
                 else if (state.tab === 'revision') renderRevision();
                 else if (state.tab === 'settings') renderSettings();
@@ -1018,7 +1044,6 @@
             }
         }
 
-        // Bind delegated click listener IMMEDIATELY in independent try/catch
         try {
             document.addEventListener('click', function (e) {
                 const tabBtn = e.target.closest('[data-tab]');
@@ -1100,7 +1125,7 @@
             return new Promise((resolve, reject) => {
                 try {
                     if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-                    const req = indexedDB.open('ICARPrepV6DB', 1);
+                    const req = indexedDB.open('ICARPrepV7DB', 1);
                     req.onupgradeneeded = e => {
                         const db = e.target.result;
                         if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
@@ -1219,6 +1244,7 @@
         function loadStorageSync() {
             state.lang = safeGet(KEYS.LANG, 'en') === 'hi' ? 'hi' : 'en';
             state.apiKey = String(safeGet(KEYS.API_KEY, '') || '').trim();
+            state.apiModel = String(safeGet(KEYS.API_MODEL, 'gemini-2.5-flash') || 'gemini-2.5-flash').trim();
             const nm = parseFloat(safeGet(KEYS.NEG_MARK, 0.25));
             state.negMark = [0, 0.25, 0.33].includes(nm) ? nm : 0.25;
             const tpq = parseInt(safeGet(KEYS.TIME_PER_Q, 60), 10);
@@ -1260,139 +1286,151 @@
         }
 
         // =====================================================================
-        // 7. LANGUAGE & BADGES (NEVER WIPES PDF INPUT)
+        // 7. LANGUAGE, DROPDOWNS & BADGES
         // =====================================================================
-        function populateSelects() {
-            const allOpts = [{ id: 'ALL' }, ...SUBJECTS];
-            ['dash-subject', 'setup-subject', 'bank-filter-subj'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value || 'ALL';
-                el.innerHTML = allOpts.map(s => `<option value="${esc(s.id)}">${esc(subjLabel(s.id))}</option>`).join('');
-                el.value = allOpts.some(x => x.id === prev) ? prev : 'ALL';
-            });
-
-            document.querySelectorAll('.subj-only').forEach(el => {
-                const prev = el.value || SUBJECTS[0].id;
-                el.innerHTML = SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(subjLabel(s.id))}</option>`).join('');
-                el.value = SUBJECTS.some(x => x.id === prev) ? prev : SUBJECTS[0].id;
-            });
-
-            const pdfSubj = document.getElementById('pdf-subject');
-            if (pdfSubj) {
-                const prev = pdfSubj.value || 'AUTO';
-                const opts = [{ id: 'AUTO' }, ...SUBJECTS];
-                pdfSubj.innerHTML = opts.map(s => `<option value="${esc(s.id)}">${esc(subjLabel(s.id))}</option>`).join('');
-                pdfSubj.value = opts.some(x => x.id === prev) ? prev : 'AUTO';
-            }
-        }
-
         function getValidRevisionIds() {
-            return Object.keys(state.revision).filter(id => state.questions.some(q => q.id === id));
+            const validSet = new Set(state.questions.map(q => q.id));
+            return Object.keys(state.revision).filter(id => validSet.has(id) && state.revision[id] > 0);
         }
 
         function updateBadges() {
-            const bankBadge = document.getElementById('badge-bank');
-            if (bankBadge) bankBadge.textContent = state.questions.length;
-            const mobBankBadge = document.getElementById('mob-badge-bank');
-            if (mobBankBadge) mobBankBadge.textContent = state.questions.length;
-
+            const total = state.questions.length;
             const revCount = getValidRevisionIds().length;
-            const revBadge = document.getElementById('badge-revision');
-            if (revBadge) {
-                revBadge.textContent = revCount;
-                revBadge.classList.toggle('hidden', revCount === 0);
+            const bBank = document.getElementById('badge-bank');
+            const mbBank = document.getElementById('mob-badge-bank');
+            const bRev = document.getElementById('badge-rev');
+            const mbRev = document.getElementById('mob-badge-rev');
+            if (bBank) bBank.textContent = total;
+            if (mbBank) mbBank.textContent = total;
+            if (bRev) {
+                bRev.textContent = revCount;
+                bRev.classList.toggle('hidden', revCount === 0);
             }
-            const mobRevBadge = document.getElementById('mob-badge-revision');
-            if (mobRevBadge) {
-                mobRevBadge.textContent = revCount;
-                mobRevBadge.classList.toggle('hidden', revCount === 0);
+            if (mbRev) {
+                mbRev.textContent = revCount;
+                mbRev.classList.toggle('hidden', revCount === 0);
             }
+        }
+
+        function populateDropdowns() {
+            const fillSubj = (elId, extraTop) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const prev = el.value;
+                let html = '';
+                if (extraTop === 'ALL') html += `<option value="ALL">${esc(t('allSubjects'))}</option>`;
+                if (extraTop === 'AUTO') html += `<option value="AUTO">${esc(t('autoDetect'))}</option>`;
+                SUBJECTS.forEach(s => {
+                    html += `<option value="${esc(s.id)}">${esc(state.lang === 'hi' ? s.hi : s.en)}</option>`;
+                });
+                el.innerHTML = html;
+                if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+            };
+
+            fillSubj('dash-subject', 'ALL');
+            fillSubj('setup-subject', 'ALL');
+            fillSubj('bank-filter-subj', 'ALL');
+            fillSubj('pdf-subject', 'AUTO');
+            document.querySelectorAll('.subj-only').forEach(el => {
+                const prev = el.value;
+                el.innerHTML = SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(state.lang === 'hi' ? s.hi : s.en)}</option>`).join('');
+                if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+            });
         }
 
         function applyLanguage() {
             document.documentElement.lang = state.lang;
             document.querySelectorAll('[data-i18n]').forEach(el => {
-                el.textContent = t(el.getAttribute('data-i18n'));
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = t(key);
             });
             document.querySelectorAll('.lang-toggle-text').forEach(el => {
                 el.textContent = t('toggleLang');
             });
 
-            const aiTopic = document.getElementById('ai-topic-input');
-            if (aiTopic) aiTopic.placeholder = t('topicPlaceholder');
-            const aiNotes = document.getElementById('ai-notes-input');
-            if (aiNotes) aiNotes.placeholder = t('notesPlaceholder');
+            const topicIn = document.getElementById('ai-topic-input');
+            if (topicIn) topicIn.placeholder = t('topicPlaceholder');
+            const notesIn = document.getElementById('ai-notes-input');
+            if (notesIn) notesIn.placeholder = t('notesPlaceholder');
             const bankSearch = document.getElementById('bank-search');
             if (bankSearch) bankSearch.placeholder = t('searchPlaceholder');
 
-            populateSelects();
+            populateDropdowns();
             updateBadges();
-            renderCurrentTabSafely();
-            if (state.exam) renderExamQuestion();
-            if (state.lastResult && !document.getElementById('test-results-view').classList.contains('hidden')) {
-                renderResults(state.lastResult);
-            }
+            renderPdfApiStatus();
             if (state.lastPdfSaved.length > 0) renderPdfResults();
             if (state.lastAiSaved.length > 0) renderAiResults();
+            if (state.exam) renderExamQuestion();
+            if (state.lastResult && !document.getElementById('test-results-view').classList.contains('hidden')) renderResults(state.lastResult);
+            renderCurrentTabSafely();
         }
 
-        function setLang(lang) {
-            state.lang = lang === 'hi' ? 'hi' : 'en';
+        function setLang(newLang) {
+            state.lang = newLang === 'hi' ? 'hi' : 'en';
             safeSet(KEYS.LANG, state.lang);
             applyLanguage();
-            toast(state.lang === 'hi' ? 'भाषा हिन्दी में बदल गई।' : 'Language switched to English.', 'success');
+            toast(state.lang === 'hi' ? 'भाषा हिन्दी में बदल गई।' : 'Language switched to English.', 'info');
         }
 
         // =====================================================================
-        // 8. DASHBOARD & TEST SETUP
+        // 8. DASHBOARD & POOL HELPERS
         // =====================================================================
-        function getPool(subjId, srcId) {
-            const subj = document.getElementById(subjId) ? document.getElementById(subjId).value : 'ALL';
-            const src = document.getElementById(srcId) ? document.getElementById(srcId).value : 'all';
+        function getPool(subjElId, srcElId) {
+            const subj = (document.getElementById(subjElId) && document.getElementById(subjElId).value) || 'ALL';
+            const src = (document.getElementById(srcElId) && document.getElementById(srcElId).value) || 'all';
             return state.questions.filter(q => {
-                const okSubj = subj === 'ALL' || q.subject === subj;
-                const okSrc = src === 'all' || (src === 'custom' && q.source !== 'builtin') || (src === 'builtin' && q.source === 'builtin');
-                return okSubj && okSrc;
+                const matchSubj = subj === 'ALL' || q.subject === subj;
+                const matchSrc = src === 'all' || (src === 'builtin' ? q.source === 'builtin' : q.source !== 'builtin');
+                return matchSubj && matchSrc;
             });
+        }
+
+        function shuffle(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
         }
 
         function renderDashboard() {
             const total = state.questions.length;
-            const custom = state.questions.filter(q => q.source !== 'builtin').length;
-            const builtin = total - custom;
+            const builtinCount = state.questions.filter(q => q.source === 'builtin').length;
+            const customCount = total - builtinCount;
+            const revCount = getValidRevisionIds().length;
+
             document.getElementById('stat-total').textContent = total;
             document.getElementById('stat-breakdown').textContent = state.lang === 'hi'
-                ? `${builtin} बिल्ट-इन • ${custom} PDF/AI`
-                : `${builtin} Built-in • ${custom} PDF/AI`;
-
+                ? `${builtinCount} बिल्ट-इन • ${customCount} PDF/AI`
+                : `${builtinCount} Built-in • ${customCount} PDF/AI`;
             document.getElementById('stat-tests').textContent = state.history.length;
-            if (state.history.length > 0) {
-                const avg = Math.round(state.history.reduce((s, h) => s + (h.acc || 0), 0) / state.history.length);
-                document.getElementById('stat-avg-acc').textContent = avg + '%';
-            } else {
-                document.getElementById('stat-avg-acc').textContent = '--';
-            }
-            document.getElementById('stat-revision').textContent = getValidRevisionIds().length;
+            const avgAcc = state.history.length > 0
+                ? Math.round(state.history.reduce((acc, h) => acc + (h.accuracy || 0), 0) / state.history.length)
+                : 0;
+            document.getElementById('stat-acc').textContent = avgAcc + '%';
+            document.getElementById('stat-rev').textContent = revCount;
 
             const pool = getPool('dash-subject', 'dash-source');
-            document.getElementById('dash-avail-text').textContent = state.lang === 'hi'
-                ? `इस फ़िल्टर में ${pool.length} प्रश्न उपलब्ध हैं`
-                : `${pool.length} questions available for this filter`;
+            const pill = document.getElementById('dash-avail-pill');
+            if (pill) pill.textContent = state.lang === 'hi' ? `${pool.length} उपलब्ध` : `${pool.length} available`;
+            const startBtn = document.getElementById('dash-start-btn');
+            if (startBtn) startBtn.disabled = pool.length === 0;
 
             const histEl = document.getElementById('dash-history');
+            if (!histEl) return;
             if (state.history.length === 0) {
-                histEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">${esc(t('noHistory'))}</p>`;
+                histEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">${esc(t('noHistory'))}</p>`;
             } else {
-                histEl.innerHTML = state.history.slice(0, 10).map(h => `
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${esc(h.title)}</p>
-                            <p class="text-[11px] text-slate-500">${esc(h.date)}</p>
+                histEl.innerHTML = state.history.slice(0, 8).map(h => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <p class="text-sm font-bold text-slate-900">${esc(h.title)}</p>
+                            <p class="text-xs text-slate-500">${esc(h.date)} • ${h.correct}/${h.total} ${esc(t('resCorrect'))}</p>
                         </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-xs sm:text-sm font-extrabold text-indigo-700">${h.score}/${h.total}</p>
-                            <p class="text-[11px] font-bold text-emerald-600">${h.acc}%</p>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">${esc(t('resScore'))}: ${h.score}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${h.accuracy >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.accuracy}%</span>
                         </div>
                     </div>`).join('');
             }
@@ -1400,122 +1438,121 @@
 
         function renderTestSetupInfo() {
             const pool = getPool('setup-subject', 'setup-source');
-            document.getElementById('setup-avail-text').textContent = state.lang === 'hi'
-                ? `इस फ़िल्टर में ${pool.length} प्रश्न उपलब्ध हैं`
-                : `${pool.length} questions available for this filter`;
-            document.getElementById('setup-timer-info').textContent = state.lang === 'hi'
-                ? `समय: ${state.timePerQ} सेकंड प्रति प्रश्न`
-                : `Timer: ${state.timePerQ} sec per question`;
-            document.getElementById('setup-neg-info').textContent = state.lang === 'hi'
-                ? `मार्किंग: +1 / ${state.negMark ? '-' + state.negMark : '0'}`
-                : `Marking: +1 / ${state.negMark ? '-' + state.negMark : '0'}`;
+            const pill = document.getElementById('setup-avail-pill');
+            if (pill) pill.textContent = state.lang === 'hi' ? `${pool.length} उपलब्ध` : `${pool.length} available`;
+            const btn = document.getElementById('setup-start-btn');
+            if (btn) btn.disabled = pool.length === 0;
         }
 
         // =====================================================================
-        // 9. CBT MOCK TEST ENGINE (WITH CANCEL EXAM & SUBMIT SUMMARY)
+        // 9. CBT MOCK TEST ENGINE
         // =====================================================================
-        function shuffle(arr) {
-            const a = arr.slice();
-            for (let i = a.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [a[i], a[j]] = [a[j], a[i]];
-            }
-            return a;
-        }
-
         function startExam(questions, title) {
-            if (!questions || questions.length === 0) {
-                toast(state.lang === 'hi' ? 'कोई प्रश्न उपलब्ध नहीं है।' : 'No questions available for this filter.', 'warning');
+            if (!Array.isArray(questions) || questions.length === 0) {
+                toast(state.lang === 'hi' ? 'चयनित फ़िल्टर में कोई प्रश्न उपलब्ध नहीं है।' : 'No questions available for the selected filter.', 'warning');
                 return;
             }
-            if (state.timer) clearInterval(state.timer);
+            if (state.timer) { clearInterval(state.timer); state.timer = null; }
 
             state.exam = {
-                title: title,
+                title: title || 'ICAR Mock Test',
                 questions: questions,
                 idx: 0,
-                seconds: questions.length * state.timePerQ,
-                states: questions.map((_, i) => ({ visited: i === 0, selected: null, marked: false }))
+                secondsLeft: Math.max(60, questions.length * state.timePerQ),
+                states: questions.map(() => ({ selected: null, marked: false, visited: false }))
             };
 
             switchTab('test');
             document.getElementById('test-idle-view').classList.add('hidden');
             document.getElementById('test-results-view').classList.add('hidden');
             document.getElementById('test-active-view').classList.remove('hidden');
-            document.getElementById('cbt-title').textContent = title;
+            document.getElementById('cbt-title').textContent = state.exam.title;
+            document.getElementById('cbt-marking-badge').textContent = state.negMark > 0 ? `+1 / -${state.negMark}` : '+1 / 0';
 
-            updateTimerUI();
             renderExamQuestion();
+            startTimer();
+        }
 
+        function startTimer() {
+            if (state.timer) clearInterval(state.timer);
+            updateTimerDisplay();
             state.timer = setInterval(() => {
-                if (!state.exam) return;
-                state.exam.seconds--;
-                updateTimerUI();
-                if (state.exam.seconds <= 0) {
+                if (!state.exam) { clearInterval(state.timer); state.timer = null; return; }
+                state.exam.secondsLeft--;
+                updateTimerDisplay();
+                if (state.exam.secondsLeft <= 0) {
                     clearInterval(state.timer);
                     state.timer = null;
-                    toast(state.lang === 'hi' ? 'समय समाप्त! टेस्ट सबमिट हो रहा है।' : 'Time up! Auto-submitting test.', 'warning');
-                    finishExam();
+                    toast(state.lang === 'hi' ? 'समय समाप्त! टेस्ट ऑटो-सबमिट हो रहा है।' : 'Time up! Auto-submitting test.', 'warning');
+                    submitExam();
                 }
             }, 1000);
         }
 
-        function updateTimerUI() {
+        function updateTimerDisplay() {
             if (!state.exam) return;
-            const s = Math.max(0, state.exam.seconds);
-            const mm = String(Math.floor(s / 60)).padStart(2, '0');
-            const ss = String(s % 60).padStart(2, '0');
+            const s = Math.max(0, state.exam.secondsLeft);
+            const mins = Math.floor(s / 60);
+            const secs = s % 60;
             const el = document.getElementById('cbt-timer');
-            el.textContent = `${mm}:${ss}`;
-            el.className = s <= 60 ? 'font-mono font-bold text-base text-rose-400 animate-pulse' : 'font-mono font-bold text-base text-amber-300';
+            if (el) el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
         function renderExamQuestion() {
-            const ex = state.exam;
-            if (!ex) return;
-            const q = ex.questions[ex.idx];
-            const st = ex.states[ex.idx];
+            if (!state.exam) return;
+            const idx = state.exam.idx;
+            const q = state.exam.questions[idx];
+            const st = state.exam.states[idx];
             st.visited = true;
-            const l = q[state.lang] || q.en;
 
-            document.getElementById('cbt-q-num').textContent = state.lang === 'hi'
-                ? `प्रश्न ${ex.idx + 1} / ${ex.questions.length}`
-                : `Question ${ex.idx + 1} of ${ex.questions.length}`;
+            const l = q[state.lang] || q.en;
+            document.getElementById('cbt-q-num').textContent = `Q.${idx + 1} / ${state.exam.questions.length}`;
             document.getElementById('cbt-q-subj').textContent = subjLabel(q.subject);
             document.getElementById('cbt-q-text').textContent = l.q;
-            document.getElementById('cbt-marking-badge').textContent = `+1 / ${state.negMark ? '-' + state.negMark : '0'}`;
 
             const labels = ['A', 'B', 'C', 'D'];
-            const optsEl = document.getElementById('cbt-options');
-            optsEl.innerHTML = l.options.map((txt, oi) => {
-                const chosen = st.selected === oi;
-                const cls = chosen
-                    ? 'border-indigo-600 bg-indigo-50/70 text-indigo-950'
-                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800';
-                const badgeCls = chosen ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600';
-                return `<button type="button" data-action="cbt-opt" data-opt="${oi}" class="w-full text-left p-4 min-h-[52px] rounded-xl border-2 transition flex items-start gap-3 ${cls}">
-                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeCls}">${labels[oi]}</span>
-                    <span class="text-sm sm:text-base font-medium pt-0.5">${esc(txt)}</span>
-                </button>`;
+            document.getElementById('cbt-options').innerHTML = l.options.map((opt, oi) => {
+                const isSel = st.selected === oi;
+                return `
+                    <button type="button" data-action="cbt-opt" data-opt="${oi}" class="w-full min-h-[52px] text-left p-4 rounded-xl border-2 transition flex items-center gap-3 ${isSel ? 'border-indigo-600 bg-indigo-50 text-indigo-950 font-bold shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800 font-medium'}">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isSel ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${labels[oi]}</span>
+                        <span class="text-sm sm:text-base leading-snug">${esc(opt)}</span>
+                    </button>`;
             }).join('');
 
-            document.getElementById('cbt-prev-btn').disabled = ex.idx === 0;
+            const prevBtn = document.getElementById('cbt-prev-btn');
+            if (prevBtn) prevBtn.disabled = idx === 0;
             renderPalette();
         }
 
         function renderPalette() {
-            const ex = state.exam;
-            if (!ex) return;
+            if (!state.exam) return;
             const pal = document.getElementById('cbt-palette');
-            pal.innerHTML = ex.states.map((st, i) => {
+            if (!pal) return;
+            pal.innerHTML = state.exam.states.map((st, i) => {
                 let cls = 'bg-slate-200 text-slate-700 border border-slate-300';
-                if (st.marked && st.selected !== null) cls = 'bg-indigo-600 text-white ring-2 ring-emerald-400';
-                else if (st.marked) cls = 'bg-purple-600 text-white';
+                if (st.selected !== null && st.marked) cls = 'bg-indigo-600 text-white ring-2 ring-emerald-400';
                 else if (st.selected !== null) cls = 'bg-emerald-500 text-white';
+                else if (st.marked) cls = 'bg-purple-600 text-white';
                 else if (st.visited) cls = 'bg-rose-500 text-white';
-                const currentRing = i === ex.idx ? ' ring-2 ring-indigo-600 ring-offset-2' : '';
-                return `<button type="button" data-action="cbt-jump" data-idx="${i}" class="h-9 rounded-lg font-bold text-xs transition ${cls}${currentRing}">${i + 1}</button>`;
+                const activeRing = i === state.exam.idx ? ' ring-2 ring-offset-2 ring-slate-900 scale-105' : '';
+                return `<button type="button" data-action="cbt-jump" data-idx="${i}" class="h-10 rounded-lg text-xs font-bold transition ${cls}${activeRing}">${i + 1}</button>`;
             }).join('');
+        }
+
+        function promptSubmitExam() {
+            if (!state.exam) return;
+            const answered = state.exam.states.filter(s => s.selected !== null).length;
+            const skipped = state.exam.questions.length - answered;
+            openConfirm(
+                state.lang === 'hi' ? 'टेस्ट सबमिट करें?' : 'Submit Test?',
+                state.lang === 'hi'
+                    ? `उत्तर दिए गए: ${answered}\nछोड़े गए: ${skipped}\n\nक्या आप टेस्ट सबमिट करना चाहते हैं?`
+                    : `Answered: ${answered}\nUnanswered: ${skipped}\n\nAre you ready to submit your test?`,
+                t('btnSubmitTest'),
+                submitExam,
+                false
+            );
         }
 
         function cancelExam() {
@@ -1525,128 +1562,169 @@
             document.getElementById('test-results-view').classList.add('hidden');
             document.getElementById('test-idle-view').classList.remove('hidden');
             renderTestSetupInfo();
-            toast(state.lang === 'hi' ? 'परीक्षा रद्द कर दी गई (कोई डेटा सेव नहीं हुआ)।' : 'Exam cancelled (answers discarded).', 'info');
+            toast(state.lang === 'hi' ? 'परीक्षा रद्द कर दी गई।' : 'Exam cancelled.', 'info');
         }
 
-        function promptSubmitExam() {
+        function submitExam() {
             if (!state.exam) return;
-            let ans = 0, unans = 0, marked = 0;
-            state.exam.states.forEach(s => {
-                if (s.selected !== null) ans++; else unans++;
-                if (s.marked) marked++;
-            });
-            const msg = state.lang === 'hi'
-                ? `उत्तर दिए गए: ${ans}\nबिना उत्तर: ${unans}\nरिव्यू मार्क: ${marked}\n\nक्या आप टेस्ट सबमिट करना चाहते हैं?`
-                : `Answered: ${ans}\nUnanswered: ${unans}\nMarked for Review: ${marked}\n\nSubmit your test now?`;
-            openConfirm(t('btnSubmitTest'), msg, t('btnSubmitTest'), finishExam, false);
-        }
-
-        function finishExam() {
-            const ex = state.exam;
-            if (!ex) return;
             if (state.timer) { clearInterval(state.timer); state.timer = null; }
 
-            let correct = 0, wrong = 0, skipped = 0, addedWeak = 0;
-            const subjStats = {};
+            const ex = state.exam;
+            let correct = 0, wrong = 0, skipped = 0;
+            const subjMap = {};
+            const items = [];
 
             ex.questions.forEach((q, i) => {
-                if (!subjStats[q.subject]) subjStats[q.subject] = { total: 0, correct: 0, wrong: 0, skipped: 0 };
-                subjStats[q.subject].total++;
-
                 const sel = ex.states[i].selected;
+                if (!subjMap[q.subject]) subjMap[q.subject] = { correct: 0, wrong: 0, skipped: 0 };
+                let status = 'skipped';
                 if (sel === null) {
                     skipped++;
-                    subjStats[q.subject].skipped++;
+                    subjMap[q.subject].skipped++;
                 } else if (sel === q.ans) {
                     correct++;
-                    subjStats[q.subject].correct++;
+                    status = 'correct';
+                    subjMap[q.subject].correct++;
                 } else {
                     wrong++;
-                    subjStats[q.subject].wrong++;
-                    if (!state.revision[q.id]) addedWeak++;
+                    status = 'wrong';
+                    subjMap[q.subject].wrong++;
                     state.revision[q.id] = (state.revision[q.id] || 0) + 1;
                 }
+                items.push({ q, selected: sel, status });
             });
-            safeSet(KEYS.REVISION, state.revision);
 
-            const score = Number((correct - wrong * state.negMark).toFixed(2));
+            const total = ex.questions.length;
+            const rawScore = correct - (wrong * state.negMark);
+            const score = Math.round(rawScore * 100) / 100;
             const attempted = correct + wrong;
-            const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+            const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
 
-            state.history.unshift({
+            const result = {
                 title: ex.title,
-                date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
-                score: score,
-                total: ex.questions.length,
-                acc: acc
-            });
-            if (state.history.length > 30) state.history.pop();
+                date: new Date().toLocaleString(),
+                total, correct, wrong, skipped, score, accuracy,
+                subjMap, items
+            };
+
+            state.lastResult = result;
+            state.history.unshift({ title: result.title, date: result.date, total, correct, wrong, score, accuracy });
+            if (state.history.length > 50) state.history = state.history.slice(0, 50);
+
             safeSet(KEYS.HISTORY, state.history);
-
-            state.lastResult = { title: ex.title, questions: ex.questions, states: ex.states, score, acc, correct, wrong, skipped, subjStats };
+            safeSet(KEYS.REVISION, state.revision);
             state.exam = null;
-
-            document.getElementById('test-active-view').classList.add('hidden');
-            document.getElementById('test-results-view').classList.remove('hidden');
-            renderResults(state.lastResult);
             updateBadges();
 
-            if (addedWeak > 0) {
-                toast(state.lang === 'hi' ? `${addedWeak} गलत प्रश्न रिवीजन बैंक में सेव हुए।` : `${addedWeak} wrong question(s) added to Revision Bank.`, 'info');
-            }
+            document.getElementById('test-active-view').classList.add('hidden');
+            document.getElementById('test-idle-view').classList.add('hidden');
+            document.getElementById('test-results-view').classList.remove('hidden');
+            renderResults(result);
         }
 
         function renderResults(res) {
+            if (!res) return;
             document.getElementById('res-title').textContent = res.title;
-            document.getElementById('res-score').textContent = `${res.score}/${res.questions.length}`;
-            document.getElementById('res-acc').textContent = `${res.acc}%`;
+            document.getElementById('res-score').textContent = `${res.score} / ${res.total}`;
+            document.getElementById('res-acc').textContent = res.accuracy + '%';
             document.getElementById('res-correct').textContent = res.correct;
             document.getElementById('res-wrong').textContent = res.wrong;
             document.getElementById('res-skipped').textContent = res.skipped;
 
-            document.getElementById('res-subj-table').innerHTML = Object.entries(res.subjStats || {}).map(([subj, st]) => {
-                const att = st.correct + st.wrong;
-                const pct = att > 0 ? Math.round((st.correct / att) * 100) : 0;
-                return `<tr>
-                    <td class="p-2.5 font-bold text-slate-800">${esc(subjLabel(subj))}</td>
-                    <td class="p-2.5 text-center font-bold text-emerald-700">${st.correct}</td>
-                    <td class="p-2.5 text-center font-bold text-rose-600">${st.wrong}</td>
-                    <td class="p-2.5 text-center text-slate-500">${st.skipped}</td>
-                    <td class="p-2.5 text-right font-extrabold ${pct >= 60 ? 'text-emerald-700' : 'text-amber-700'}">${pct}%</td>
-                </tr>`;
+            const tbody = document.getElementById('res-subj-table');
+            tbody.innerHTML = Object.keys(res.subjMap).map(subj => {
+                const s = res.subjMap[subj];
+                const att = s.correct + s.wrong;
+                const acc = att > 0 ? Math.round((s.correct / att) * 100) : 0;
+                return `
+                    <tr>
+                        <td class="p-2.5 font-semibold text-slate-800">${esc(subjLabel(subj))}</td>
+                        <td class="p-2.5 text-center font-bold text-emerald-700">${s.correct}</td>
+                        <td class="p-2.5 text-center font-bold text-rose-600">${s.wrong}</td>
+                        <td class="p-2.5 text-center text-slate-500">${s.skipped}</td>
+                        <td class="p-2.5 text-right font-bold text-indigo-700">${acc}%</td>
+                    </tr>`;
             }).join('');
 
             const labels = ['A', 'B', 'C', 'D'];
-            const negTxt = state.negMark ? '-' + state.negMark : '0';
-            document.getElementById('res-review-list').innerHTML = res.questions.map((q, i) => {
-                const sel = res.states[i].selected;
-                const isOk = sel === q.ans;
-                const isSkip = sel === null;
-                const l = q[state.lang] || q.en;
-                const border = isSkip ? 'border-slate-200 bg-slate-50/50' : isOk ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30';
+            document.getElementById('res-review-list').innerHTML = res.items.map((it, idx) => {
+                const l = it.q[state.lang] || it.q.en;
+                const badge = it.status === 'correct'
+                    ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">✓ ${esc(t('resCorrect'))}</span>`
+                    : it.status === 'wrong'
+                        ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">✗ ${esc(t('resWrong'))}</span>`
+                        : `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700">${esc(t('resSkipped'))}</span>`;
                 return `
-                    <div class="p-4 rounded-xl border ${border} space-y-2.5">
-                        <div class="flex justify-between items-center text-xs font-bold">
-                            <span class="text-slate-500">Q${i + 1} • ${esc(subjLabel(q.subject))}</span>
-                            <span class="${isSkip ? 'text-slate-500' : isOk ? 'text-emerald-700' : 'text-rose-700'}">${isSkip ? t('resSkipped') : isOk ? '+1' : negTxt}</span>
+                    <div class="p-4 rounded-xl border ${it.status === 'correct' ? 'border-emerald-200 bg-emerald-50/20' : it.status === 'wrong' ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50'} space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${esc(subjLabel(it.q.subject))}</span>
+                            ${badge}
                         </div>
-                        <p class="text-sm font-bold text-slate-900">${esc(l.q)}</p>
+                        <p class="text-sm font-bold text-slate-900">Q${idx + 1}. ${esc(l.q)}</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                             ${l.options.map((o, oi) => {
-                                let c = 'bg-white border-slate-200 text-slate-700';
-                                if (oi === q.ans) c = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
-                                else if (oi === sel && !isOk) c = 'bg-rose-100 border-rose-400 text-rose-900 font-bold';
-                                return `<div class="px-3 py-1.5 rounded-lg border text-xs ${c}">${labels[oi]}. ${esc(o)}</div>`;
+                                let optCls = 'bg-white border-slate-200 text-slate-600';
+                                if (oi === it.q.ans) optCls = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
+                                else if (oi === it.selected) optCls = 'bg-rose-100 border-rose-400 text-rose-900 font-bold';
+                                return `<div class="text-xs px-2.5 py-1.5 rounded-lg border ${optCls}">${labels[oi]}. ${esc(o)}</div>`;
                             }).join('')}
                         </div>
-                        ${l.exp ? `<p class="text-xs text-slate-700 bg-white/80 p-2.5 rounded-lg border border-slate-200"><strong class="text-indigo-700">${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                        ${l.exp ? `<p class="text-xs text-slate-600 bg-white/80 p-2.5 rounded-lg border border-slate-200"><strong class="text-slate-800">${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
                     </div>`;
             }).join('');
         }
 
         // =====================================================================
-        // 10. GEMINI API HELPER (25s TIMEOUT + TRUNCATED JSON + REGEX FALLBACK)
+        // 10. GEMINI API HELPER (25s TIMEOUT + TRUNCATED JSON + DEVANAGARI CLEANER)
         // =====================================================================
+        function cleanDevanagariText(raw) {
+            let s = String(raw || '').replace(/\r/g, '\n');
+            s = s.replace(/ASRB\s+ICAR[^\n]{0,120}?Page\s+\d+\s+of\s+\d+/gi, '\n');
+            s = s.replace(/\bPage\s+\d+\s+of\s+\d+\b/gi, '\n');
+            s = s.replace(/\s+([\u093C\u093E-\u094D\u0901-\u0903])/g, '$1');
+            s = s.replace(/\u094D\s+([\u0915-\u0939])/g, '\u094D$1');
+            s = s.replace(/\u093F\s+([\u0915-\u0939])/g, '\u093F$1');
+            s = s.replace(/प\s*श्\s*न/g, 'प्रश्न');
+            s = s.replace(/प्र\s*श्\s*न/g, 'प्रश्न');
+            s = s.replace(/उ\s*त्\s*त\s*र/g, 'उत्तर');
+            s = s.replace(/खं\s*ड/g, 'खंड');
+            s = s.replace(/[ \t]{2,}/g, ' ');
+            return s.trim();
+        }
+
+        function hasBrokenDevanagari(text) {
+            const s = String(text || '');
+            if (/[\u0900-\u097F]\s+[\u093E-\u094D\u0901-\u0903]/.test(s)) return true;
+            if (/\u094D\s+[\u0915-\u0939]/.test(s)) return true;
+            if (/प\s+श्\s+न/.test(s)) return true;
+            const devTokens = s.match(/[\u0900-\u097F]+/g) || [];
+            if (devTokens.length >= 25) {
+                const shortTokens = devTokens.filter(tok => tok.length <= 2).length;
+                if (shortTokens / devTokens.length > 0.55) return true;
+            }
+            return false;
+        }
+
+        function renderPdfApiStatus() {
+            const banner = document.getElementById('pdf-api-status-banner');
+            const textEl = document.getElementById('pdf-api-status-text');
+            const btnEl = document.getElementById('pdf-api-settings-btn');
+            if (!banner || !textEl) return;
+            if (state.apiKey) {
+                banner.className = 'rounded-xl p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-semibold bg-emerald-50 border-emerald-200 text-emerald-900';
+                textEl.textContent = state.lang === 'hi'
+                    ? `✅ Gemini AI सक्रिय है (मॉडल: ${state.apiModel}) — हिन्दी और स्कैन PDF के लिए विज़न मोड तैयार है!`
+                    : `✅ Gemini AI Active (Model: ${state.apiModel}) — Vision Mode ready for 100% clean Hindi & scanned PDFs!`;
+                if (btnEl) btnEl.classList.add('hidden');
+            } else {
+                banner.className = 'rounded-xl p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-semibold bg-amber-50 border-amber-200 text-amber-900';
+                textEl.textContent = state.lang === 'hi'
+                    ? '⚠️ सेटिंग्स में Gemini API Key नहीं है — ऑफ़लाइन पार्सर सक्रिय है। 100% साफ़ हिन्दी PDF के लिए सेटिंग्स में अपनी मुफ़्त API Key जोड़ें!'
+                    : '⚠️ No Gemini API Key in Settings — Offline parser active. Add your free key in Settings for 100% clean Hindi PDF extraction!';
+                if (btnEl) btnEl.classList.remove('hidden');
+            }
+        }
+
         function parseResilientJsonArray(rawText) {
             if (!rawText || typeof rawText !== 'string') return [];
             const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
@@ -1686,12 +1764,12 @@
 
         async function callGeminiMCQs(parts, defaultSubj, timeoutMs) {
             const apiKey = state.apiKey || '';
-            const model = apiKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const model = apiKey ? (state.apiModel || 'gemini-2.5-flash') : 'gemini-3-flash-preview';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
             const payload = {
                 contents: [{ role: 'user', parts }],
                 systemInstruction: {
-                    parts: [{ text: 'You are an expert ICAR T-3/T-4 exam MCQ extractor. Output ONLY a compact JSON array of bilingual MCQs with exact keys: subject, en: {q, options[4], exp}, hi: {q, options[4], exp}, ans (0-3). Keep explanations concise (1 sentence).' }]
+                    parts: [{ text: 'You are an expert ICAR T-3/T-4 exam MCQ extractor. Output ONLY a compact JSON array of bilingual MCQs with exact keys: subject, en: {q, options[4], exp}, hi: {q, options[4], exp}, ans (0-3). Preserve clean Unicode Devanagari Hindi without broken spaces/matras. Ignore page footers/headers. Keep explanations concise (1 sentence).' }]
                 },
                 generationConfig: {
                     responseMimeType: 'application/json',
@@ -1757,17 +1835,19 @@
 
         function regexFallbackParse(text, subjTag) {
             const subj = subjTag === 'AUTO' ? 'General Knowledge' : normalizeSubject(subjTag);
-            const normalizedText = String(text || '').replace(/\r/g, '\n');
-            const blocks = normalizedText.split(/(?=(?:^|\n)\s*(?:Q\.?\s*\d+|\d+[\.\)])\s+)/i);
+            const normalizedText = cleanDevanagariText(text);
+            const blocks = normalizedText.split(/(?=(?:^|\n|\s)(?:प्रश्न|प्र\.|Q\.?|Question)\s*\d+[\.\):]?\s+|(?:^|\n)\s*\d+[\.\)]\s+)/i);
             const out = [];
             blocks.forEach((blk, idx) => {
-                const m = blk.match(/(?:Q\.?\s*\d+|\d+[\.\)])\s*([\s\S]+?)\s*(?:\(?[Aa]\)?[\.\)]|\([Aa]\))\s*([\s\S]+?)\s*(?:\(?[Bb]\)?[\.\)]|\([Bb]\))\s*([\s\S]+?)\s*(?:\(?[Cc]\)?[\.\)]|\([Cc]\))\s*([\s\S]+?)\s*(?:\(?[Dd]\)?[\.\)]|\([Dd]\))\s*([\s\S]+?)(?=(?:Ans(?:wer)?|उत्तर|Correct)[:\-\s]|$)/i);
+                const cleanBlk = blk.replace(/खंड\s+[A-Z0-9\u0900-\u097F]+[:\-—][^\n]*/gi, '').trim();
+                const m = cleanBlk.match(/(?:(?:प्रश्न|प्र\.|Q\.?|Question)\s*\d+[\.\):]?|\d+[\.\)])\s*([\s\S]+?)\s*(?:\([Aa]\)|[Aa][\.\)])\s*([\s\S]+?)\s*(?:\([Bb]\)|[Bb][\.\)])\s*([\s\S]+?)\s*(?:\([Cc]\)|[Cc][\.\)])\s*([\s\S]+?)\s*(?:\([Dd]\)|[Dd][\.\)])\s*([\s\S]+?)(?=(?:Ans(?:wer)?|उत्तर|Correct)[:\-\s]|$)/i);
                 if (!m) return;
                 const q = m[1].trim().replace(/\s+/g, ' ');
-                const opts = [m[2], m[3], m[4], m[5]].map(x => x.trim().replace(/\s+/g, ' '));
-                if (!q || opts.some(o => !o)) return;
+                const optD = m[5].split(/(?:\n|खंड\s|Section\s|Page\s+\d+)/i)[0].trim().replace(/\s+/g, ' ');
+                const opts = [m[2], m[3], m[4], optD].map(x => x.trim().replace(/\s+/g, ' '));
+                if (!q || q.length > 600 || opts.some(o => !o)) return;
                 let ans = 0;
-                const am = blk.match(/(?:Ans(?:wer)?|उत्तर|Correct)[:\-\s]*\(?([A-Da-d1-4])\)?/i);
+                const am = cleanBlk.match(/(?:Ans(?:wer)?|उत्तर|Correct)[:\-\s]*\(?([A-Da-d1-4])\)?/i);
                 if (am) {
                     const token = am[1].toUpperCase();
                     const idxLetter = ['A', 'B', 'C', 'D'].indexOf(token);
@@ -1905,17 +1985,26 @@
 
             try {
                 const countPages = to - from + 1;
-                appendPdfLog(`Reading pages ${from}–${to}...`);
+                const engine = (document.getElementById('pdf-engine') && document.getElementById('pdf-engine').value) || 'auto';
+                appendPdfLog(`Reading pages ${from}–${to} (Engine: ${engine.toUpperCase()})...`);
                 for (let p = from; p <= to; p++) {
                     if (state.pdfCancelled) break;
                     const pct = Math.round(((p - from + 1) / countPages) * 25);
                     pBar.style.width = pct + '%'; pPct.textContent = pct + '%';
                     pLabel.textContent = state.lang === 'hi' ? `पेज ${p}/${to} पढ़ा जा रहा है...` : `Reading page ${p} of ${to}...`;
                     const page = await state.pdfDoc.getPage(p);
+                    if (engine === 'vision' && state.apiKey) {
+                        scanned.push({ p, page, reason: 'Vision Mode' });
+                        continue;
+                    }
                     const tc = await page.getTextContent();
-                    const str = tc.items.map(it => it.str).join(' ').trim();
-                    if (str.length < 40) scanned.push({ p, page });
-                    else textAll += `\n--- Page ${p} ---\n${str}`;
+                    const rawStr = tc.items.map(it => it.str).join(' ').trim();
+                    const isBrokenHindi = hasBrokenDevanagari(rawStr);
+                    if (rawStr.length < 40 || (engine === 'auto' && isBrokenHindi && state.apiKey)) {
+                        scanned.push({ p, page, reason: isBrokenHindi ? 'Hindi Vision Auto-Detect' : 'Scanned Page' });
+                    } else {
+                        textAll += `\n--- Page ${p} ---\n${cleanDevanagariText(rawStr)}`;
+                    }
                 }
 
                 const chunks = textAll.trim() ? splitChunks(textAll, 2500) : [];
@@ -1934,7 +2023,7 @@
                     const chunkLabel = `Chunk ${i + 1}/${chunks.length}`;
                     pLabel.textContent = state.lang === 'hi' ? `खंड ${i + 1}/${chunks.length} प्रोसेस हो रहा है...` : `Processing ${chunkLabel}...`;
                     try {
-                        let chunkItems = await callGeminiMCQs([{ text: `${modeInst}\n${subjInst}\nProvide BOTH English (en) and Hindi (hi).\n\nContent:\n"""\n${chunks[i]}\n"""` }], subjTag, 25000);
+                        let chunkItems = await callGeminiMCQs([{ text: `${modeInst}\n${subjInst}\nProvide BOTH clean English (en) and clean Unicode Devanagari Hindi (hi) without broken spaces or matras. Ignore page headers/footers.\n\nContent:\n"""\n${chunks[i]}\n"""` }], subjTag, 25000);
                         if (chunkItems.length === 0) chunkItems = regexFallbackParse(chunks[i], subjTag);
                         const savedNow = saveChunkLive(chunkItems, chunkLabel);
                         appendPdfLog(`${chunkLabel}: ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
@@ -1952,22 +2041,22 @@
                 for (let i = 0; i < scanned.length; i++) {
                     if (state.pdfCancelled) break;
                     const sp = scanned[i];
-                    const scanLabel = `Scanned Page ${sp.p}`;
-                    pLabel.textContent = state.lang === 'hi' ? `स्कैन पेज ${sp.p} पढ़ा जा रहा है...` : `Reading ${scanLabel}...`;
+                    const scanLabel = `Page ${sp.p} (${sp.reason || 'Vision'})`;
+                    pLabel.textContent = state.lang === 'hi' ? `विज़न AI: पेज ${sp.p} पढ़ा जा रहा है...` : `Vision AI: Reading ${scanLabel}...`;
                     try {
-                        const vp = sp.page.getViewport({ scale: 1.2 });
+                        const vp = sp.page.getViewport({ scale: 1.75 });
                         const c = document.createElement('canvas');
                         c.width = vp.width; c.height = vp.height;
                         await sp.page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-                        const b64 = c.toDataURL('image/jpeg', 0.7).split(',')[1];
+                        const b64 = c.toDataURL('image/jpeg', 0.85).split(',')[1];
                         const res = await callGeminiMCQs([
-                            { text: `${modeInst}\n${subjInst}\nRead this scanned page and output bilingual (en & hi) MCQs.` },
+                            { text: `${modeInst}\n${subjInst}\nRead this PDF page image accurately. Preserve clean Unicode Devanagari Hindi with NO broken spaces or broken matras. Ignore page headers/footers (like "Page 7 of 10" or exam title banners). Extract EVERY MCQ on the page with both English (en) and Hindi (hi) fields.` },
                             { inlineData: { mimeType: 'image/jpeg', data: b64 } }
                         ], subjTag, 25000);
                         const savedNow = saveChunkLive(res, scanLabel);
                         appendPdfLog(`${scanLabel}: ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
                     } catch (e) {
-                        if (!state.pdfCancelled) appendPdfLog(`${scanLabel}: skipped (timeout/error)`, 'warn');
+                        if (!state.pdfCancelled) appendPdfLog(`${scanLabel}: skipped (${e.message || 'timeout/error'})`, 'warn');
                     }
                     done++;
                     const pct = 25 + Math.round((done / totalTasks) * 70);
@@ -2099,135 +2188,282 @@
         }
 
         // =====================================================================
-        // 13. QUESTION BANK, REVISION BANK & SETTINGS
+        // 13. QUESTION BANK, REVISION BANK, SETTINGS & API TEST
         // =====================================================================
         function renderBank() {
             const qText = (document.getElementById('bank-search') ? document.getElementById('bank-search').value : '').trim().toLowerCase();
-            const subj = document.getElementById('bank-filter-subj') ? document.getElementById('bank-filter-subj').value : 'ALL';
-            const src = document.getElementById('bank-filter-src') ? document.getElementById('bank-filter-src').value : 'all';
+            const subj = (document.getElementById('bank-filter-subj') && document.getElementById('bank-filter-subj').value) || 'ALL';
+            const src = (document.getElementById('bank-filter-src') && document.getElementById('bank-filter-src').value) || 'all';
 
             const filtered = state.questions.filter(q => {
-                const okSubj = subj === 'ALL' || q.subject === subj;
-                const okSrc = src === 'all' || q.source === src;
-                if (!qText) return okSubj && okSrc;
-                const hay = (q.en.q + ' ' + q.hi.q + ' ' + q.subject).toLowerCase();
-                return okSubj && okSrc && hay.includes(qText);
+                const matchSubj = subj === 'ALL' || q.subject === subj;
+                const matchSrc = src === 'all' || q.source === src;
+                const matchText = !qText
+                    || q.en.q.toLowerCase().includes(qText)
+                    || q.hi.q.toLowerCase().includes(qText)
+                    || q.subject.toLowerCase().includes(qText);
+                return matchSubj && matchSrc && matchText;
             });
 
             document.getElementById('bank-count').textContent = state.lang === 'hi'
-                ? `कुल ${state.questions.length} में से ${filtered.length} प्रश्न`
+                ? `${filtered.length} / ${state.questions.length} प्रश्न दिखाए जा रहे हैं`
                 : `Showing ${filtered.length} of ${state.questions.length} questions`;
 
             const list = document.getElementById('bank-list');
             if (filtered.length === 0) {
-                list.innerHTML = `<p class="text-center py-10 text-sm text-slate-400">${esc(t('noBankMatch'))}</p>`;
+                list.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">${esc(t('noBankMatch'))}</p>`;
                 return;
             }
 
             const labels = ['A', 'B', 'C', 'D'];
-            list.innerHTML = filtered.map(q => {
+            list.innerHTML = filtered.slice(0, 150).map((q, idx) => {
                 const l = q[state.lang] || q.en;
                 const srcBadge = q.source === 'pdf'
-                    ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">PDF</span>'
+                    ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">PDF</span>'
                     : q.source === 'ai'
-                        ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">AI</span>'
-                        : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600">Built-in</span>';
-
+                        ? '<span class="text-[10px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded">AI</span>'
+                        : '<span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Built-in</span>';
                 return `
-                    <details class="rounded-xl border border-slate-200 bg-slate-50/50 open:bg-white open:shadow-sm transition">
-                        <summary class="flex items-start justify-between gap-3 p-4 cursor-pointer list-none">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap gap-1.5">
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700">${esc(subjLabel(q.subject))}</span>
+                                    <span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">${esc(subjLabel(q.subject))}</span>
                                     ${srcBadge}
                                 </div>
-                                <p class="text-sm font-semibold text-slate-900">${esc(l.q)}</p>
+                                <p class="text-sm font-bold text-slate-900">${idx + 1}. ${esc(l.q)}</p>
                             </div>
-                            <button type="button" data-action="bank-del-q" data-qid="${esc(q.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0">✕</button>
-                        </summary>
-                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-2">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                ${l.options.map((o, oi) => `<div class="text-xs px-3 py-1.5 rounded-lg border ${oi === q.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}">${labels[oi]}. ${esc(o)}</div>`).join('')}
-                            </div>
-                            ${l.exp ? `<p class="text-xs text-slate-600"><strong>${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                            <button type="button" data-action="bank-del-q" data-qid="${esc(q.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 shrink-0">${esc(t('btnRemove'))}</button>
                         </div>
-                    </details>`;
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${l.options.map((o, oi) => `<div class="text-xs px-2.5 py-1 rounded border ${oi === q.ans ? 'bg-emerald-100 border-emerald-300 text-emerald-900 font-bold' : 'bg-white border-slate-200 text-slate-600'}">${labels[oi]}. ${esc(o)}</div>`).join('')}
+                        </div>
+                        ${l.exp ? `<p class="text-xs text-slate-600"><strong class="text-slate-800">${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                    </div>`;
             }).join('');
         }
 
         function renderRevision() {
-            const revIds = getValidRevisionIds();
-            const weak = state.questions.filter(q => revIds.includes(q.id));
-            document.getElementById('rev-start-btn').disabled = weak.length === 0;
+            const ids = getValidRevisionIds();
+            const weak = state.questions.filter(q => ids.includes(q.id));
+            const startBtn = document.getElementById('rev-start-btn');
+            if (startBtn) startBtn.disabled = weak.length === 0;
+
             const list = document.getElementById('rev-list');
             if (weak.length === 0) {
-                list.innerHTML = `<div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500">${esc(t('revEmpty'))}</div>`;
+                list.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">${esc(t('revEmpty'))}</p>`;
                 return;
             }
+
             const labels = ['A', 'B', 'C', 'D'];
             list.innerHTML = weak.map(q => {
                 const l = q[state.lang] || q.en;
-                const mistakes = state.revision[q.id] || 1;
+                const misses = state.revision[q.id] || 1;
                 return `
-                    <div class="p-5 rounded-xl bg-rose-50/40 border border-rose-200 space-y-2.5">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700">${esc(subjLabel(q.subject))}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">${mistakes}x ${state.lang === 'hi' ? 'गलत' : 'wrong'}</span>
+                    <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/30 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">${esc(subjLabel(q.subject))}</span>
+                                <span class="text-xs font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">${misses}x ${esc(t('resWrong'))}</span>
                             </div>
-                            <button type="button" data-action="rev-mastered" data-qid="${esc(q.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${esc(t('btnMastered'))}</button>
+                            <button type="button" data-action="rev-mastered" data-qid="${esc(q.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">${esc(t('btnMastered'))}</button>
                         </div>
                         <p class="text-sm font-bold text-slate-900">${esc(l.q)}</p>
-                        <p class="text-xs font-semibold text-emerald-700">${labels[q.ans]}. ${esc(l.options[q.ans])}</p>
-                        ${l.exp ? `<p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200"><strong>${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${l.options.map((o, oi) => `<div class="text-xs px-2.5 py-1 rounded border ${oi === q.ans ? 'bg-emerald-100 border-emerald-300 text-emerald-900 font-bold' : 'bg-white border-slate-200 text-slate-600'}">${labels[oi]}. ${esc(o)}</div>`).join('')}
+                        </div>
+                        ${l.exp ? `<p class="text-xs text-slate-600"><strong class="text-slate-800">${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
                     </div>`;
             }).join('');
         }
 
         function renderSettings() {
-            const isEn = state.lang === 'en';
-            document.getElementById('set-lang-en').className = isEn
-                ? 'p-4 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left transition flex items-center justify-between shadow-sm'
-                : 'p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-left transition flex items-center justify-between';
-            document.getElementById('set-lang-hi').className = !isEn
-                ? 'p-4 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left transition flex items-center justify-between shadow-sm'
-                : 'p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-left transition flex items-center justify-between';
-            document.getElementById('chk-en').style.visibility = isEn ? 'visible' : 'hidden';
-            document.getElementById('chk-hi').style.visibility = !isEn ? 'visible' : 'hidden';
-
-            document.getElementById('set-time-per-q').value = String(state.timePerQ);
-            document.getElementById('set-neg-mark').value = String(state.negMark);
-
-            const apiInput = document.getElementById('geminiApiKeyInput');
-            if (apiInput && document.activeElement !== apiInput) {
-                apiInput.value = state.apiKey || '';
+            const btnEn = document.getElementById('set-lang-en');
+            const btnHi = document.getElementById('set-lang-hi');
+            const chkEn = document.getElementById('chk-en');
+            const chkHi = document.getElementById('chk-hi');
+            if (btnEn && btnHi) {
+                const isEn = state.lang === 'en';
+                btnEn.className = isEn
+                    ? 'p-4 rounded-xl border-2 border-indigo-600 bg-white text-indigo-900 text-left transition flex items-center justify-between shadow-sm'
+                    : 'p-4 rounded-xl border-2 border-slate-200 bg-white/70 text-slate-600 text-left transition flex items-center justify-between hover:border-indigo-300';
+                btnHi.className = !isEn
+                    ? 'p-4 rounded-xl border-2 border-indigo-600 bg-white text-indigo-900 text-left transition flex items-center justify-between shadow-sm'
+                    : 'p-4 rounded-xl border-2 border-slate-200 bg-white/70 text-slate-600 text-left transition flex items-center justify-between hover:border-indigo-300';
+                if (chkEn) chkEn.classList.toggle('opacity-0', !isEn);
+                if (chkHi) chkHi.classList.toggle('opacity-0', isEn);
             }
-            const apiBadge = document.getElementById('api-key-status');
-            if (apiBadge) {
-                const hasKey = Boolean(state.apiKey);
-                apiBadge.textContent = hasKey ? t('apiStatusActive') : t('apiStatusDefault');
-                apiBadge.className = hasKey
-                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
-                    : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+
+            const keyInp = document.getElementById('geminiApiKeyInput');
+            if (keyInp && document.activeElement !== keyInp) keyInp.value = state.apiKey || '';
+            const statusEl = document.getElementById('api-key-status');
+            if (statusEl) {
+                if (state.apiKey) {
+                    statusEl.textContent = `${t('apiStatusActive')} (${state.apiModel})`;
+                    statusEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                } else {
+                    statusEl.textContent = t('apiStatusDefault');
+                    statusEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                }
             }
+
+            const tpqEl = document.getElementById('set-time-per-q');
+            if (tpqEl) tpqEl.value = String(state.timePerQ);
+            const nmEl = document.getElementById('set-neg-mark');
+            if (nmEl) nmEl.value = String(state.negMark);
 
             const total = state.questions.length;
-            const custom = state.questions.filter(q => q.source !== 'builtin').length;
+            const builtinCount = state.questions.filter(q => q.source === 'builtin').length;
             document.getElementById('set-total').textContent = total;
-            document.getElementById('set-builtin').textContent = total - custom;
-            document.getElementById('set-custom').textContent = custom;
-            document.getElementById('set-engine-badge').textContent = state.storageEngine + ' Active';
+            document.getElementById('set-builtin').textContent = builtinCount;
+            document.getElementById('set-custom').textContent = total - builtinCount;
+            const eng = document.getElementById('set-engine-badge');
+            if (eng) eng.textContent = state.storageEngine + ' Active';
         }
 
         function exportJSON() {
-            const blob = new Blob([JSON.stringify({ version: 6, questions: state.questions }, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `icar_question_bank_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            toast(state.lang === 'hi' ? 'JSON बैकअप डाउनलोड हो गया!' : 'JSON backup exported!', 'success');
+            try {
+                const blob = new Blob([JSON.stringify(state.questions, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'icar_prep_questions_' + new Date().toISOString().slice(0, 10) + '.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                toast(state.lang === 'hi' ? 'JSON बैकअप डाउनलोड हो गया।' : 'JSON backup downloaded.', 'success');
+            } catch (e) {
+                toast('Export failed.', 'error');
+            }
+        }
+
+        function setApiFeedback(msg, tone) {
+            const box = document.getElementById('api-test-feedback');
+            if (!box) return;
+            if (!msg) {
+                box.classList.add('hidden');
+                box.textContent = '';
+                return;
+            }
+            const styles = {
+                loading: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+                success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+                warning: 'bg-amber-50 border-amber-300 text-amber-900',
+                error: 'bg-rose-50 border-rose-300 text-rose-900'
+            };
+            box.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border transition ' + (styles[tone] || styles.loading);
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        async function testGeminiApiKey(btn) {
+            const inp = document.getElementById('geminiApiKeyInput');
+            const inputVal = inp ? inp.value.trim() : '';
+            const storedVal = String(safeGet(KEYS.API_KEY, '') || '').trim();
+            const keyToTest = inputVal || state.apiKey || storedVal;
+
+            if (!keyToTest) {
+                const msg = state.lang === 'hi'
+                    ? '⚠️ कृपया पहले अपनी Gemini API Key दर्ज करें (AIza... से शुरू होती है)।'
+                    : '⚠️ Please enter your Gemini API Key first (starts with AIza...)';
+                setApiFeedback(msg, 'warning');
+                toast(msg, 'warning');
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            const origText = btn ? btn.textContent : '';
+            if (btn) btn.textContent = state.lang === 'hi' ? '⏳ जांच हो रही है...' : '⏳ Testing...';
+            setApiFeedback(
+                state.lang === 'hi' ? '⏳ API Key की जांच हो रही है...' : '⏳ Testing API key... / API जांच हो रही है...',
+                'loading'
+            );
+
+            const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+            let lastStatus = 0;
+            let lastErrMsg = '';
+            let workingModel = '';
+
+            try {
+                for (let i = 0; i < modelsToTry.length; i++) {
+                    const model = modelsToTry[i];
+                    const controller = new AbortController();
+                    const timerId = setTimeout(() => controller.abort(), 15000);
+
+                    try {
+                        const res = await fetch(
+                            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keyToTest)}`,
+                            {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] }),
+                                signal: controller.signal
+                            }
+                        );
+                        clearTimeout(timerId);
+
+                        if (res.ok) {
+                            workingModel = model;
+                            break;
+                        }
+
+                        lastStatus = res.status;
+                        let errBody = '';
+                        try {
+                            const j = await res.json();
+                            errBody = (j && j.error && j.error.message) ? j.error.message : res.statusText;
+                        } catch (ignore) {
+                            errBody = res.statusText || 'Request failed';
+                        }
+                        lastErrMsg = errBody;
+
+                        const isModelNotFound = res.status === 404 || /not found|not supported/i.test(errBody);
+                        if (isModelNotFound && i < modelsToTry.length - 1) {
+                            setApiFeedback(
+                                state.lang === 'hi'
+                                    ? `⏳ ${model} उपलब्ध नहीं है, ${modelsToTry[i + 1]} टेस्ट कर रहे हैं...`
+                                    : `⏳ ${model} unavailable, trying ${modelsToTry[i + 1]}...`,
+                                'loading'
+                            );
+                            continue;
+                        }
+                        break;
+                    } catch (fetchErr) {
+                        clearTimeout(timerId);
+                        lastStatus = 0;
+                        lastErrMsg = fetchErr && fetchErr.name === 'AbortError'
+                            ? 'Request timed out after 15s (check internet connection)'
+                            : (fetchErr && fetchErr.message ? fetchErr.message : 'Network error');
+                        break;
+                    }
+                }
+
+                if (workingModel) {
+                    state.apiKey = keyToTest;
+                    state.apiModel = workingModel;
+                    safeSet(KEYS.API_KEY, state.apiKey);
+                    safeSet(KEYS.API_MODEL, workingModel);
+                    renderSettings();
+                    renderPdfApiStatus();
+                    const okMsg = state.lang === 'hi'
+                        ? `✅ API Key काम कर रही है! (Model: ${workingModel}) — लोकल सेव हो गई।`
+                        : `✅ API Key is Working! (Model: ${workingModel}) — Saved locally.`;
+                    setApiFeedback(okMsg, 'success');
+                    toast(okMsg, 'success');
+                } else {
+                    const failMsg = lastStatus
+                        ? `❌ Error ${lastStatus}: ${lastErrMsg}`
+                        : `❌ Network Error: ${lastErrMsg}`;
+                    setApiFeedback(failMsg, 'error');
+                    toast(failMsg, 'error');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText || t('btnTestKey');
+                }
+            }
         }
 
         // =====================================================================
@@ -2287,6 +2523,7 @@
                 state.apiKey = inp ? inp.value.trim() : '';
                 safeSet(KEYS.API_KEY, state.apiKey);
                 renderSettings();
+                renderPdfApiStatus();
                 toast(state.apiKey
                     ? (state.lang === 'hi' ? 'Gemini API Key सेव हो गई!' : 'Gemini API Key saved!')
                     : (state.lang === 'hi' ? 'API Key साफ़ कर दी गई।' : 'API Key cleared.'), 'success');
@@ -2295,34 +2532,12 @@
                 safeSet(KEYS.API_KEY, '');
                 const inp = document.getElementById('geminiApiKeyInput');
                 if (inp) inp.value = '';
+                setApiFeedback('', '');
                 renderSettings();
+                renderPdfApiStatus();
                 toast(state.lang === 'hi' ? 'API Key हटा दी गई।' : 'API Key cleared.', 'info');
             } else if (action === 'api-test') {
-                const inp = document.getElementById('geminiApiKeyInput');
-                const keyToTest = (inp && inp.value.trim()) || state.apiKey;
-                if (!keyToTest) {
-                    toast(state.lang === 'hi' ? 'कृपया पहले API Key दर्ज करें।' : 'Please enter an API Key first.', 'warning');
-                    return;
-                }
-                btn.disabled = true;
-                fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
-                }).then(res => {
-                    if (res.ok) {
-                        state.apiKey = keyToTest;
-                        safeSet(KEYS.API_KEY, state.apiKey);
-                        renderSettings();
-                        toast(state.lang === 'hi' ? '✅ API Key सही है और सेव हो गई!' : '✅ API Key is valid and saved!', 'success');
-                    } else {
-                        toast(state.lang === 'hi' ? `❌ अमान्य API Key (HTTP ${res.status})` : `❌ Invalid API Key (HTTP ${res.status})`, 'error');
-                    }
-                }).catch(() => {
-                    toast(state.lang === 'hi' ? 'नेटवर्क त्रुटि: API Key टेस्ट नहीं हो सकी।' : 'Network error: Could not test API Key.', 'error');
-                }).finally(() => {
-                    btn.disabled = false;
-                });
+                testGeminiApiKey(btn);
             } else if (action === 'cbt-prev') {
                 if (state.exam && state.exam.idx > 0) { state.exam.idx--; renderExamQuestion(); }
             } else if (action === 'cbt-clear') {
