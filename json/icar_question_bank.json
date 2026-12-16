@@ -1,0 +1,878 @@
+{
+  "fileName": "icar_question_bank.json",
+  "sourcePdf": "icar_question_bank.json",
+  "savedAt": "2026-12-16T12:00:09.941Z",
+  "count": 30,
+  "questions": [
+    {
+      "id": "gk1",
+      "subject": "General Knowledge",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000001,
+      "en": {
+        "q": "When was the Indian Council of Agricultural Research (ICAR) established?",
+        "options": [
+          "16 July 1929",
+          "15 August 1947",
+          "1 April 1935",
+          "26 January 1950"
+        ],
+        "exp": "ICAR was established on 16 July 1929 as a registered society."
+      },
+      "hi": {
+        "q": "भारतीय कृषि अनुसंधान परिषद (ICAR) की स्थापना कब हुई थी?",
+        "options": [
+          "16 जुलाई 1929",
+          "15 अगस्त 1947",
+          "1 अप्रैल 1935",
+          "26 जनवरी 1950"
+        ],
+        "exp": "ICAR की स्थापना 16 जुलाई 1929 को हुई थी।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "gk2",
+      "subject": "General Knowledge",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000002,
+      "en": {
+        "q": "Who is known as the Father of the Green Revolution in India?",
+        "options": [
+          "Dr. Verghese Kurien",
+          "Dr. M. S. Swaminathan",
+          "Dr. Norman Borlaug",
+          "Dr. B. P. Pal"
+        ],
+        "exp": "Dr. M. S. Swaminathan led the Green Revolution in India."
+      },
+      "hi": {
+        "q": "भारत में हरित क्रांति के जनक किसे कहा जाता है?",
+        "options": [
+          "डॉ. वर्गीज कुरियन",
+          "डॉ. एम. एस. स्वामीनाथन",
+          "डॉ. नॉर्मन बोरलॉग",
+          "डॉ. बी. पी. पाल"
+        ],
+        "exp": "डॉ. एम. एस. स्वामीनाथन ने भारत में हरित क्रांति का नेतृत्व किया।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "gk3",
+      "subject": "General Knowledge",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000003,
+      "en": {
+        "q": "Where is ICAR-Indian Agricultural Research Institute (IARI) located?",
+        "options": [
+          "Karnal",
+          "New Delhi",
+          "Hyderabad",
+          "Bengaluru"
+        ],
+        "exp": "IARI (Pusa Institute) is located in New Delhi."
+      },
+      "hi": {
+        "q": "ICAR-भारतीय कृषि अनुसंधान संस्थान (IARI) कहाँ स्थित है?",
+        "options": [
+          "करनाल",
+          "नई दिल्ली",
+          "हैदराबाद",
+          "बेंगलुरु"
+        ],
+        "exp": "IARI (पूसा संस्थान) नई दिल्ली में स्थित है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "gk4",
+      "subject": "General Knowledge",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000004,
+      "en": {
+        "q": "Which soil is also known as Regur soil and is best for cotton?",
+        "options": [
+          "Alluvial Soil",
+          "Red Soil",
+          "Black Soil",
+          "Laterite Soil"
+        ],
+        "exp": "Black soil (Regur) retains moisture well and is ideal for cotton."
+      },
+      "hi": {
+        "q": "किस मिट्टी को रेगुर मिट्टी कहा जाता है और यह कपास के लिए सर्वोत्तम है?",
+        "options": [
+          "जलोढ़ मिट्टी",
+          "लाल मिट्टी",
+          "काली मिट्टी",
+          "लैटेराइट मिट्टी"
+        ],
+        "exp": "काली मिट्टी (रेगुर) कपास की खेती के लिए सर्वोत्तम होती है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "gk5",
+      "subject": "General Knowledge",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000005,
+      "en": {
+        "q": "Which state is the largest producer of wheat in India?",
+        "options": [
+          "Uttar Pradesh",
+          "Punjab",
+          "Madhya Pradesh",
+          "Haryana"
+        ],
+        "exp": "Uttar Pradesh produces the highest volume of wheat in India."
+      },
+      "hi": {
+        "q": "भारत में गेहूं का सबसे बड़ा उत्पादक राज्य कौन सा है?",
+        "options": [
+          "उत्तर प्रदेश",
+          "पंजाब",
+          "मध्य प्रदेश",
+          "हरियाणा"
+        ],
+        "exp": "उत्तर प्रदेश भारत में गेहूं का सबसे बड़ा उत्पादक राज्य है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "gk6",
+      "subject": "General Knowledge",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000006,
+      "en": {
+        "q": "Which Article of the Indian Constitution deals with the Finance Commission?",
+        "options": [
+          "Article 260",
+          "Article 280",
+          "Article 324",
+          "Article 352"
+        ],
+        "exp": "Article 280 provides for the Finance Commission."
+      },
+      "hi": {
+        "q": "भारतीय संविधान का कौन सा अनुच्छेद वित्त आयोग से संबंधित है?",
+        "options": [
+          "अनुच्छेद 260",
+          "अनुच्छेद 280",
+          "अनुच्छेद 324",
+          "अनुच्छेद 352"
+        ],
+        "exp": "अनुच्छेद 280 में वित्त आयोग का प्रावधान है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "m1",
+      "subject": "Mathematics",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000007,
+      "en": {
+        "q": "A finishes a work in 12 days and B in 18 days. Together they finish it in how many days?",
+        "options": [
+          "6.5 days",
+          "7.2 days",
+          "7.5 days",
+          "8 days"
+        ],
+        "exp": "1/12 + 1/18 = 5/36 => 36/5 = 7.2 days."
+      },
+      "hi": {
+        "q": "A एक कार्य 12 दिन में और B 18 दिन में करता है। दोनों मिलकर कितने दिन में करेंगे?",
+        "options": [
+          "6.5 दिन",
+          "7.2 दिन",
+          "7.5 दिन",
+          "8 दिन"
+        ],
+        "exp": "1/12 + 1/18 = 5/36 => 36/5 = 7.2 दिन।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "m2",
+      "subject": "Mathematics",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000008,
+      "en": {
+        "q": "If x + (1/x) = 5, what is the value of x^2 + (1/x^2)?",
+        "options": [
+          "23",
+          "25",
+          "27",
+          "21"
+        ],
+        "exp": "(x + 1/x)^2 = 25 => x^2 + 1/x^2 = 25 - 2 = 23."
+      },
+      "hi": {
+        "q": "यदि x + (1/x) = 5 है, तो x^2 + (1/x^2) का मान क्या होगा?",
+        "options": [
+          "23",
+          "25",
+          "27",
+          "21"
+        ],
+        "exp": "(x + 1/x)^2 = 25 => x^2 + 1/x^2 = 25 - 2 = 23।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "m3",
+      "subject": "Mathematics",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000009,
+      "en": {
+        "q": "The average of 5 consecutive odd numbers is 27. What is the largest number?",
+        "options": [
+          "29",
+          "31",
+          "33",
+          "35"
+        ],
+        "exp": "Numbers are 23, 25, 27, 29, 31. Largest is 31."
+      },
+      "hi": {
+        "q": "5 क्रमागत विषम संख्याओं का औसत 27 है। सबसे बड़ी संख्या कौन सी है?",
+        "options": [
+          "29",
+          "31",
+          "33",
+          "35"
+        ],
+        "exp": "संख्याएं 23, 25, 27, 29, 31 हैं। सबसे बड़ी 31 है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "m4",
+      "subject": "Mathematics",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000010,
+      "en": {
+        "q": "What is the simple interest on Rs. 4,000 at 8% per annum for 3 years?",
+        "options": [
+          "Rs. 840",
+          "Rs. 900",
+          "Rs. 960",
+          "Rs. 1,020"
+        ],
+        "exp": "SI = (4000 x 8 x 3) / 100 = Rs. 960."
+      },
+      "hi": {
+        "q": "₹4,000 पर 8% वार्षिक दर से 3 वर्षों का साधारण ब्याज कितना होगा?",
+        "options": [
+          "₹840",
+          "₹900",
+          "₹960",
+          "₹1,020"
+        ],
+        "exp": "ब्याज = (4000 x 8 x 3) / 100 = ₹960।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "m5",
+      "subject": "Mathematics",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000011,
+      "en": {
+        "q": "If sin(theta) = 3/5 (acute angle), what is tan(theta)?",
+        "options": [
+          "4/5",
+          "3/4",
+          "4/3",
+          "5/4"
+        ],
+        "exp": "Perpendicular = 3, Hypotenuse = 5 => Base = 4. tan(theta) = 3/4."
+      },
+      "hi": {
+        "q": "यदि sin(theta) = 3/5 (न्यूनकोण), तो tan(theta) का मान क्या होगा?",
+        "options": [
+          "4/5",
+          "3/4",
+          "4/3",
+          "5/4"
+        ],
+        "exp": "लंब = 3, कर्ण = 5 => आधार = 4। अतः tan(theta) = 3/4।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "m6",
+      "subject": "Mathematics",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000012,
+      "en": {
+        "q": "An item is sold for Rs. 600 at 20% profit. What was the cost price?",
+        "options": [
+          "Rs. 450",
+          "Rs. 480",
+          "Rs. 500",
+          "Rs. 520"
+        ],
+        "exp": "CP = 600 / 1.20 = Rs. 500."
+      },
+      "hi": {
+        "q": "एक वस्तु 20% लाभ पर ₹600 में बेची गई। उसका क्रय मूल्य क्या था?",
+        "options": [
+          "₹450",
+          "₹480",
+          "₹500",
+          "₹520"
+        ],
+        "exp": "क्रय मूल्य = 600 / 1.20 = ₹500।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "sc1",
+      "subject": "General Science",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000013,
+      "en": {
+        "q": "Which plant tissue transports water and minerals from roots to leaves?",
+        "options": [
+          "Phloem",
+          "Xylem",
+          "Parenchyma",
+          "Collenchyma"
+        ],
+        "exp": "Xylem transports water upward from roots."
+      },
+      "hi": {
+        "q": "पौधों में जड़ों से पत्तियों तक जल और खनिजों का परिवहन कौन सा ऊतक करता है?",
+        "options": [
+          "फ्लोएम",
+          "जाइलम",
+          "पैरेन्काइमा",
+          "कोलेन्काइमा"
+        ],
+        "exp": "जाइलम जड़ों से पत्तियों तक जल का परिवहन करता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "sc2",
+      "subject": "General Science",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000014,
+      "en": {
+        "q": "What is the chemical name of Baking Soda?",
+        "options": [
+          "Sodium Carbonate",
+          "Sodium Bicarbonate",
+          "Calcium Carbonate",
+          "Sodium Hydroxide"
+        ],
+        "exp": "Baking soda is Sodium Bicarbonate (NaHCO3)."
+      },
+      "hi": {
+        "q": "बेकिंग सोडा का रासायनिक नाम क्या है?",
+        "options": [
+          "सोडियम कार्बोनेट",
+          "सोडियम बाइकार्बोनेट",
+          "कैल्शियम कार्बोनेट",
+          "सोडियम हाइड्रॉक्साइड"
+        ],
+        "exp": "बेकिंग सोडा सोडियम बाइकार्बोनेट (NaHCO3) है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "sc3",
+      "subject": "General Science",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000015,
+      "en": {
+        "q": "Which organelle is called the Powerhouse of the Cell?",
+        "options": [
+          "Mitochondria",
+          "Ribosome",
+          "Golgi Apparatus",
+          "Lysosome"
+        ],
+        "exp": "Mitochondria generate ATP energy for the cell."
+      },
+      "hi": {
+        "q": "किस कोशिकांग को कोशिका का पावरहाउस कहा जाता है?",
+        "options": [
+          "माइटोकॉन्ड्रिया",
+          "राइबोसोम",
+          "गॉल्जीकाय",
+          "लाइसोसोम"
+        ],
+        "exp": "माइटोकॉन्ड्रिया कोशिका के लिए ATP ऊर्जा उत्पन्न करता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "sc4",
+      "subject": "General Science",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000016,
+      "en": {
+        "q": "Which mirror is used as a rear-view mirror in vehicles?",
+        "options": [
+          "Plane Mirror",
+          "Concave Mirror",
+          "Convex Mirror",
+          "Cylindrical Mirror"
+        ],
+        "exp": "Convex mirrors provide an erect, diminished image with a wide field of view."
+      },
+      "hi": {
+        "q": "वाहनों में पीछे का दृश्य देखने के लिए किस दर्पण का उपयोग होता है?",
+        "options": [
+          "समतल दर्पण",
+          "अवतल दर्पण",
+          "उत्तल दर्पण",
+          "बेलनाकार दर्पण"
+        ],
+        "exp": "उत्तल दर्पण सीधा और विस्तृत दृश्य क्षेत्र दिखाता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "sc5",
+      "subject": "General Science",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000017,
+      "en": {
+        "q": "What is the SI unit of electrical resistance?",
+        "options": [
+          "Ohm",
+          "Volt",
+          "Ampere",
+          "Watt"
+        ],
+        "exp": "Electrical resistance is measured in Ohms."
+      },
+      "hi": {
+        "q": "विद्युत प्रतिरोध का SI मात्रक क्या है?",
+        "options": [
+          "ओम (Ohm)",
+          "वोल्ट",
+          "एम्पियर",
+          "वाट"
+        ],
+        "exp": "विद्युत प्रतिरोध को ओम में मापा जाता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "sc6",
+      "subject": "General Science",
+      "source": "builtin",
+      "ans": 3,
+      "createdAt": 1700000018,
+      "en": {
+        "q": "Which vitamin deficiency causes Night Blindness?",
+        "options": [
+          "Vitamin B12",
+          "Vitamin C",
+          "Vitamin D",
+          "Vitamin A"
+        ],
+        "exp": "Vitamin A deficiency causes night blindness."
+      },
+      "hi": {
+        "q": "किस विटामिन की कमी से रतौंधी (Night Blindness) होती है?",
+        "options": [
+          "विटामिन B12",
+          "विटामिन C",
+          "विटामिन D",
+          "विटामिन A"
+        ],
+        "exp": "विटामिन A की कमी से रतौंधी होती है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "ss1",
+      "subject": "Social Science",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000019,
+      "en": {
+        "q": "What is the minimum age to become a member of the Lok Sabha?",
+        "options": [
+          "18 years",
+          "21 years",
+          "25 years",
+          "30 years"
+        ],
+        "exp": "A candidate must be at least 25 years old for Lok Sabha."
+      },
+      "hi": {
+        "q": "लोकसभा का सदस्य बनने के लिए न्यूनतम आयु कितनी है?",
+        "options": [
+          "18 वर्ष",
+          "21 वर्ष",
+          "25 वर्ष",
+          "30 वर्ष"
+        ],
+        "exp": "लोकसभा सदस्य के लिए न्यूनतम आयु 25 वर्ष है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "ss2",
+      "subject": "Social Science",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000020,
+      "en": {
+        "q": "NABARD was established on the recommendation of which committee?",
+        "options": [
+          "Narasimham Committee",
+          "B. Sivaraman Committee",
+          "Kelkar Committee",
+          "Tendulkar Committee"
+        ],
+        "exp": "NABARD was established in 1982 based on B. Sivaraman Committee."
+      },
+      "hi": {
+        "q": "नाबार्ड (NABARD) की स्थापना किस समिति की सिफारिश पर हुई थी?",
+        "options": [
+          "नरसिम्हम समिति",
+          "बी. शिवरामन समिति",
+          "केलकर समिति",
+          "तेंदुलकर समिति"
+        ],
+        "exp": "नाबार्ड की स्थापना 1982 में बी. शिवरामन समिति की सिफारिश पर हुई थी।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "ss3",
+      "subject": "Social Science",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000021,
+      "en": {
+        "q": "Which Constitutional Amendment gave constitutional status to Panchayati Raj?",
+        "options": [
+          "73rd Amendment Act",
+          "74th Amendment Act",
+          "42nd Amendment Act",
+          "86th Amendment Act"
+        ],
+        "exp": "The 73rd Amendment Act (1992) formalized Panchayati Raj."
+      },
+      "hi": {
+        "q": "किस संविधान संशोधन ने पंचायती राज को संवैधानिक दर्जा दिया?",
+        "options": [
+          "73वां संशोधन अधिनियम",
+          "74वां संशोधन अधिनियम",
+          "42वां संशोधन अधिनियम",
+          "86वां संशोधन अधिनियम"
+        ],
+        "exp": "1992 के 73वें संविधान संशोधन ने पंचायती राज को संवैधानिक दर्जा दिया।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "ss4",
+      "subject": "Social Science",
+      "source": "builtin",
+      "ans": 3,
+      "createdAt": 1700000022,
+      "en": {
+        "q": "Which river is known as the Sorrow of Bihar?",
+        "options": [
+          "Ganga",
+          "Damodar",
+          "Son",
+          "Kosi"
+        ],
+        "exp": "Kosi River causes frequent floods in Bihar."
+      },
+      "hi": {
+        "q": "किस नदी को बिहार का शोक कहा जाता है?",
+        "options": [
+          "गंगा",
+          "दामोदर",
+          "सोन",
+          "कोसी"
+        ],
+        "exp": "कोसी नदी को बिहार का शोक कहा जाता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "ss5",
+      "subject": "Social Science",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000023,
+      "en": {
+        "q": "Who founded the Indian National Congress in 1885?",
+        "options": [
+          "Mahatma Gandhi",
+          "A. O. Hume",
+          "Bal Gangadhar Tilak",
+          "Dadabhai Naoroji"
+        ],
+        "exp": "A. O. Hume founded the INC in December 1885."
+      },
+      "hi": {
+        "q": "1885 में भारतीय राष्ट्रीय कांग्रेस की स्थापना किसने की थी?",
+        "options": [
+          "महात्मा गांधी",
+          "ए. ओ. ह्यूम",
+          "बाल गंगाधर तिलक",
+          "दादाभाई नौरोजी"
+        ],
+        "exp": "ए. ओ. ह्यूम ने 1885 में भारतीय राष्ट्रीय कांग्रेस की स्थापना की थी।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "ss6",
+      "subject": "Social Science",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000024,
+      "en": {
+        "q": "Which of the following is a Kharif crop in India?",
+        "options": [
+          "Wheat",
+          "Mustard",
+          "Rice (Paddy)",
+          "Gram"
+        ],
+        "exp": "Rice (Paddy) is a major Kharif crop."
+      },
+      "hi": {
+        "q": "निम्नलिखित में से कौन सी भारत की एक खरीफ फसल है?",
+        "options": [
+          "गेहूं",
+          "सरसों",
+          "धान (चावल)",
+          "चना"
+        ],
+        "exp": "धान एक प्रमुख खरीफ फसल है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "it1",
+      "subject": "IT / Computer Science",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000025,
+      "en": {
+        "q": "Which of the following is NOT one of the four necessary conditions for Deadlock?",
+        "options": [
+          "Mutual Exclusion",
+          "Hold and Wait",
+          "Preemption",
+          "Circular Wait"
+        ],
+        "exp": "The 4th condition is No Preemption, not Preemption."
+      },
+      "hi": {
+        "q": "निम्नलिखित में से कौन सी डेडलॉक की चार आवश्यक शर्तों में से एक नहीं है?",
+        "options": [
+          "म्यूचुअल एक्सक्लूजन",
+          "होल्ड एंड वेट",
+          "प्रीएम्प्शन (Preemption)",
+          "सर्कुलर वेट"
+        ],
+        "exp": "डेडलॉक की शर्त No Preemption होती है, Preemption नहीं।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "it2",
+      "subject": "IT / Computer Science",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000026,
+      "en": {
+        "q": "What is the worst-case time complexity of Binary Search?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n log n)"
+        ],
+        "exp": "Binary Search halves the search space each step: O(log n)."
+      },
+      "hi": {
+        "q": "बाइनरी सर्च की वर्स्ट-केस टाइम कॉम्प्लेक्सिटी क्या होती है?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n log n)"
+        ],
+        "exp": "बाइनरी सर्च की जटिलता O(log n) होती है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "it3",
+      "subject": "IT / Computer Science",
+      "source": "builtin",
+      "ans": 2,
+      "createdAt": 1700000027,
+      "en": {
+        "q": "Which HTTP status code indicates Not Found?",
+        "options": [
+          "200",
+          "301",
+          "404",
+          "500"
+        ],
+        "exp": "HTTP 404 means the requested resource was not found."
+      },
+      "hi": {
+        "q": "कौन सा HTTP स्टेटस कोड Not Found दर्शाता है?",
+        "options": [
+          "200",
+          "301",
+          "404",
+          "500"
+        ],
+        "exp": "HTTP 404 का अर्थ Not Found होता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "it4",
+      "subject": "IT / Computer Science",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000028,
+      "en": {
+        "q": "A table in 2NF must be in 1NF and have no:",
+        "options": [
+          "Partial Dependency",
+          "Transitive Dependency",
+          "Multivalued Dependency",
+          "Foreign Keys"
+        ],
+        "exp": "2NF eliminates partial dependencies."
+      },
+      "hi": {
+        "q": "2NF में होने के लिए टेबल को 1NF में होना चाहिए और उसमें कोई ______ न हो:",
+        "options": [
+          "आंशिक निर्भरता (Partial Dependency)",
+          "संक्रामक निर्भरता",
+          "बहुमान निर्भरता",
+          "फॉरेन की"
+        ],
+        "exp": "2NF आंशिक निर्भरता (Partial Dependency) को हटाता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "it5",
+      "subject": "IT / Computer Science",
+      "source": "builtin",
+      "ans": 1,
+      "createdAt": 1700000029,
+      "en": {
+        "q": "Which layer of the OSI model handles routing of packets?",
+        "options": [
+          "Data Link Layer",
+          "Network Layer",
+          "Transport Layer",
+          "Session Layer"
+        ],
+        "exp": "The Network Layer (Layer 3) handles IP addressing and routing."
+      },
+      "hi": {
+        "q": "OSI मॉडल की कौन सी लेयर पैकेट रूटिंग करती है?",
+        "options": [
+          "डेटा लिंक लेयर",
+          "नेटवर्क लेयर",
+          "ट्रांसपोर्ट लेयर",
+          "सेशन लेयर"
+        ],
+        "exp": "नेटवर्क लेयर (लेयर 3) पैकेट रूटिंग का कार्य करती है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    },
+    {
+      "id": "it6",
+      "subject": "IT / Computer Science",
+      "source": "builtin",
+      "ans": 0,
+      "createdAt": 1700000030,
+      "en": {
+        "q": "Which SQL command removes a table and its structure completely?",
+        "options": [
+          "DROP TABLE",
+          "DELETE TABLE",
+          "TRUNCATE TABLE",
+          "REMOVE TABLE"
+        ],
+        "exp": "DROP TABLE deletes both the data and table schema."
+      },
+      "hi": {
+        "q": "टेबल और उसकी संरचना को पूरी तरह हटाने के लिए किस SQL कमांड का उपयोग होता है?",
+        "options": [
+          "DROP TABLE",
+          "DELETE TABLE",
+          "TRUNCATE TABLE",
+          "REMOVE TABLE"
+        ],
+        "exp": "DROP TABLE डेटा और संरचना दोनों को हटा देता है।"
+      },
+      "ghFile": "icar_question_bank.json",
+      "batchName": "icar_question_bank.json"
+    }
+  ]
+}
