@@ -30,11 +30,79 @@
             padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
         }
     </style>
+    <!-- Early Global Error Catcher (Catches script/runtime errors even before app boots) -->
+    <script>
+        window.__ICAR_ERRORS__ = [];
+        window.__reportIcarError__ = function (context, err) {
+            try {
+                var msg = '';
+                var stack = '';
+                if (typeof err === 'string') {
+                    msg = err;
+                } else if (err && typeof err === 'object') {
+                    msg = err.message || err.reason || String(err);
+                    stack = err.stack || '';
+                } else {
+                    msg = 'Unknown error';
+                }
+                var entry = {
+                    time: new Date().toLocaleTimeString(),
+                    context: String(context || 'App'),
+                    message: String(msg),
+                    stack: String(stack).slice(0, 500)
+                };
+                window.__ICAR_ERRORS__.unshift(entry);
+                if (window.__ICAR_ERRORS__.length > 30) window.__ICAR_ERRORS__.length = 30;
+                if (typeof window.__renderGlobalErrorUI__ === 'function') {
+                    window.__renderGlobalErrorUI__(entry);
+                }
+            } catch (ignore) {}
+        };
+
+        window.addEventListener('error', function (ev) {
+            var loc = ev.filename ? (' (' + ev.filename.split('/').pop() + ':' + ev.lineno + ')') : '';
+            window.__reportIcarError__('Runtime Error' + loc, ev.error || ev.message || 'Script error');
+        });
+
+        window.addEventListener('unhandledrejection', function (ev) {
+            window.__reportIcarError__('Async Error', ev.reason || 'Unhandled promise rejection');
+        });
+    </script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-20 md:pb-0">
 
     <!-- Global Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- Global Visible Error Banner (Never Silent) -->
+    <div id="global-error-banner" class="hidden bg-rose-600 text-white px-4 py-3 shadow-md z-50">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm">
+            <div class="flex items-start gap-2 min-w-0">
+                <span class="shrink-0">🚨</span>
+                <p id="global-error-text" class="font-semibold break-words leading-snug"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-action="err-banner-copy" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold text-xs transition">📋 Copy</button>
+                <button type="button" data-action="err-log-open" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold text-xs transition">📜 Log</button>
+                <button type="button" data-action="err-banner-dismiss" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold text-xs transition">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-App Error Log Modal -->
+    <div id="error-log-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full p-5 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">⚠️ App Diagnostics &amp; Error Log</h3>
+                <button type="button" data-action="err-log-close" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕</button>
+            </div>
+            <div id="error-log-list" class="flex-1 overflow-y-auto space-y-2 text-xs font-mono"></div>
+            <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" data-action="err-log-copy" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">📋 Copy All Errors</button>
+                <button type="button" data-action="err-log-clear" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Clear Log</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Custom In-App Confirmation Modal (No window.alert / window.confirm) -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -66,6 +134,9 @@
                 </button>
 
                 <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-action="err-log-open" id="header-err-btn" class="hidden px-2.5 py-2 min-h-[44px] rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold transition flex items-center gap-1 shrink-0" title="View Error Log">
+                        <span>⚠️</span><span id="header-err-count">0</span>
+                    </button>
                     <button type="button" data-action="toggle-lang" class="px-3.5 py-2 min-h-[44px] rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold transition flex items-center gap-1.5 shrink-0">
                         <span>🌐</span>
                         <span class="lang-toggle-text">हिन्दी में बदलें</span>
@@ -408,6 +479,30 @@
                     <button type="button" data-tab="settings" id="pdf-api-settings-btn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0 self-start sm:self-auto transition">⚙️ Open Settings</button>
                 </div>
 
+                <!-- GitHub Repo Sync Bar (pdf/ & json/ Folders) -->
+                <div class="rounded-2xl p-4 border border-indigo-200 bg-indigo-50/50 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">☁️ GitHub Repo Sync (<span id="gh-repo-label" class="font-mono text-indigo-700">codingbyamit/examPrepApp</span>)</h3>
+                            <p id="gh-sync-status-line" class="text-xs text-slate-600 mt-0.5">Auto-fetches all questions from <code>json/</code> folder on refresh &amp; scans <code>pdf/</code> folder.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-action="gh-sync-now" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">🔄 Sync GitHub</button>
+                            <button type="button" data-action="gh-export-now" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">☁️ Export to GitHub json/</button>
+                            <button type="button" data-tab="settings" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs transition">🔑 Token Setup</button>
+                        </div>
+                    </div>
+
+                    <!-- GitHub pdf/ Folder List -->
+                    <div class="bg-white rounded-xl border border-indigo-100 p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">📁 GitHub <code>pdf/</code> Folder</span>
+                            <button type="button" data-action="gh-scan-pdfs" class="text-xs font-bold text-indigo-600 hover:underline">🔄 Refresh pdf/ Folder</button>
+                        </div>
+                        <div id="gh-pdf-folder-list" class="space-y-2 text-xs text-slate-500">Checking GitHub pdf/ folder...</div>
+                    </div>
+                </div>
+
                 <!-- STATIC DROPZONE + NATIVE FILE INPUT OVERLAY + NATIVE LABEL BUTTON -->
                 <div class="space-y-3">
                     <div id="pdfDropzone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/80 hover:bg-indigo-50/30 rounded-2xl p-8 text-center transition">
@@ -501,7 +596,7 @@
                         <div id="pdf-prog-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                     <p id="pdf-prog-count" class="text-xs text-emerald-300 font-semibold"></p>
-                    <div id="pdf-live-log" class="bg-slate-950/70 border border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1"></div>
+                    <div id="pdf-live-log" class="bg-slate-950/70 border border-slate-700 rounded-xl p-3 max-h-44 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1"></div>
                 </div>
             </div>
 
@@ -514,11 +609,24 @@
                     </div>
                     <div class="flex flex-wrap gap-2 shrink-0">
                         <button type="button" data-action="pdf-test-now" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnTestPdfNow">Test These PDF Questions Now</button>
-                        <button type="button" data-tab="bank" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnOpenBank">Open Question Bank</button>
+                        <button type="button" data-action="pdf-save-gh" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">☁️ Save to GitHub json/</button>
+                        <button type="button" data-tab="bank" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnOpenBank">Open Question Bank</button>
                         <button type="button" data-action="export-json" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs transition" data-i18n="btnExport">Export JSON</button>
                     </div>
                 </div>
                 <div id="pdf-result-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Uploaded PDFs & GitHub json/ Files Manager (List & Delete) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">📂 Uploaded Files &amp; GitHub <code>json/</code> Sets</h3>
+                        <p class="text-xs text-slate-500">View every PDF / JSON file you uploaded, practice it directly, or delete it from GitHub &amp; local storage.</p>
+                    </div>
+                    <button type="button" data-action="gh-sync-now" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">🔄 Refresh List</button>
+                </div>
+                <div id="pdf-uploaded-files-list" class="space-y-2.5"></div>
             </div>
         </section>
 
@@ -590,6 +698,9 @@
                     </button>
                     <span id="ai-status" class="text-sm text-slate-500 font-medium hidden"></span>
                 </div>
+
+                <!-- Inline AI Error Box -->
+                <div id="ai-error-box" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold bg-rose-50 border border-rose-300 text-rose-900 break-words"></div>
             </div>
 
             <!-- Auto-Saved AI Result Banner & List -->
@@ -614,12 +725,22 @@
                         <p class="text-sm text-slate-500" data-i18n="bankSub">Search, filter by subject or source, export or import JSON backups.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="gh-sync-now" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs transition">☁️ Sync GitHub json/</button>
+                        <button type="button" data-action="gh-export-now" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">☁️ Export to GitHub json/</button>
                         <button type="button" data-action="export-json" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" data-i18n="btnExport">Export JSON</button>
                         <label for="bankImportInput" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer inline-flex items-center">
                             <span data-i18n="btnImport">Import JSON</span>
                         </label>
                         <input type="file" id="bankImportInput" accept=".json,application/json" class="hidden">
                     </div>
+                </div>
+
+                <!-- Uploaded Files & Delete Manager inside Question Bank -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">📂 Uploaded PDFs &amp; GitHub <code>json/</code> Files (Select to Delete / Test)</h3>
+                    </div>
+                    <div id="bank-uploaded-files-list" class="space-y-2"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -706,7 +827,50 @@
                     </div>
 
                     <!-- Inline API Test Feedback Box -->
-                    <div id="api-test-feedback" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+                    <div id="api-test-feedback" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border break-words"></div>
+                </div>
+
+                <!-- GitHub Repository Sync Settings (json/ & pdf/ Folders) -->
+                <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">☁️ GitHub Repository Sync (<code>json/</code> &amp; <code>pdf/</code>)</h3>
+                            <p class="text-xs text-slate-600 mt-0.5">Reading from public repo works automatically. Add a GitHub Personal Access Token (<code>repo</code> or <code>Contents: Read &amp; Write</code>) to auto-save extracted PDFs to <code>json/</code> and delete files.</p>
+                        </div>
+                        <span id="gh-token-status" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Read-Only (No Token)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="ghOwnerInput" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">GitHub Username</label>
+                            <input type="text" id="ghOwnerInput" placeholder="codingbyamit" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="ghRepoInput" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Repository Name</label>
+                            <input type="text" id="ghRepoInput" placeholder="examPrepApp" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="ghBranchInput" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Branch</label>
+                            <input type="text" id="ghBranchInput" placeholder="master" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="ghTokenInput" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">GitHub Personal Access Token (PAT) — For Auto-Save &amp; Delete</label>
+                        <div class="flex items-center gap-2">
+                            <input type="password" id="ghTokenInput" autocomplete="off" placeholder="ghp_... or github_pat_..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 min-h-[44px] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="button" data-action="gh-toggle-vis" class="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0 transition">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="gh-save-settings" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition">Save GitHub Settings</button>
+                        <button type="button" data-action="gh-test-sync" id="gh-test-btn" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition disabled:opacity-50">Test &amp; Sync Now</button>
+                        <button type="button" data-action="gh-export-now" id="gh-export-btn" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition disabled:opacity-50">☁️ Create Folders &amp; Export JSON</button>
+                        <button type="button" data-action="gh-clear-token" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition">Clear Token</button>
+                    </div>
+
+                    <div id="gh-test-feedback" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border break-words"></div>
                 </div>
 
                 <!-- Exam Preferences -->
@@ -734,6 +898,15 @@
                             <option value="0.25" selected>-0.25</option>
                             <option value="0.33">-0.33</option>
                         </select>
+                    </div>
+
+                    <!-- Diagnostics & Error Log -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900" data-i18n="setDiagTitle">Error &amp; Diagnostics Log</h3>
+                            <p class="text-xs text-slate-500" data-i18n="setDiagSub">Inspect or copy any captured runtime, API, or PDF errors.</p>
+                        </div>
+                        <button type="button" data-action="err-open-log" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">🛠️ <span data-i18n="btnViewErrors">View Error Log</span> (<span id="set-err-count">0</span>)</button>
                     </div>
 
                     <!-- Storage Info -->
@@ -764,6 +937,7 @@
                     <div class="pt-2 border-t border-slate-200 space-y-2">
                         <p class="text-xs font-bold uppercase tracking-wider text-rose-600" data-i18n="setDanger">Danger Zone</p>
                         <div class="flex flex-wrap gap-2.5">
+                            <button type="button" data-action="err-log-open" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm transition">📜 View Error Log</button>
                             <button type="button" data-action="set-clear-custom" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm transition" data-i18n="btnClearCustom">Clear Custom / PDF Questions</button>
                             <button type="button" data-action="set-reset-history" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm transition" data-i18n="btnResetHistory">Reset Test History</button>
                         </div>
@@ -779,6 +953,77 @@
         'use strict';
 
         // =====================================================================
+        // 0. GLOBAL ERROR UI & DIAGNOSTICS HOOKUP
+        // =====================================================================
+        function updateErrorCounts() {
+            const count = (window.__ICAR_ERRORS__ || []).length;
+            const hBtn = document.getElementById('header-err-btn');
+            const hCount = document.getElementById('header-err-count');
+            const sCount = document.getElementById('set-err-count');
+            if (hCount) hCount.textContent = count;
+            if (sCount) sCount.textContent = count;
+            if (hBtn) hBtn.classList.toggle('hidden', count === 0);
+        }
+
+        function renderErrorLogModal() {
+            const list = document.getElementById('error-log-list');
+            if (!list) return;
+            const errs = window.__ICAR_ERRORS__ || [];
+            if (errs.length === 0) {
+                list.innerHTML = '<p class="text-slate-500 text-center py-6 font-sans text-sm">✅ No errors recorded. Everything is running cleanly!</p>';
+                return;
+            }
+            list.innerHTML = errs.map(e => `
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-rose-800">
+                        <span>🚨 ${esc(e.context)}</span>
+                        <span class="text-rose-500">${esc(e.time)}</span>
+                    </div>
+                    <p class="text-rose-950 font-semibold break-words">${esc(e.message)}</p>
+                    ${e.stack ? `<pre class="text-[10px] text-rose-700/80 whitespace-pre-wrap break-all bg-white/70 p-2 rounded border border-rose-100">${esc(e.stack)}</pre>` : ''}
+                </div>`).join('');
+        }
+
+        window.__renderGlobalErrorUI__ = function (entry) {
+            updateErrorCounts();
+            const banner = document.getElementById('global-error-banner');
+            const textEl = document.getElementById('global-error-text');
+            if (banner && textEl && entry) {
+                textEl.textContent = `[${entry.context} • ${entry.time}] ${entry.message}`;
+                banner.classList.remove('hidden');
+            }
+            const modal = document.getElementById('error-log-modal');
+            if (modal && !modal.classList.contains('hidden')) renderErrorLogModal();
+        };
+
+        function reportError(context, err) {
+            if (typeof window.__reportIcarError__ === 'function') {
+                window.__reportIcarError__(context, err);
+            }
+        }
+
+        function copyTextSafe(txt) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = String(txt || '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                toast(state.lang === 'hi' ? 'एरर कॉपी हो गया।' : 'Copied error details!', 'info');
+            } catch (e) {
+                toast('Copy failed.', 'warning');
+            }
+        }
+
+        // Show any errors that occurred before DOMContentLoaded
+        if (window.__ICAR_ERRORS__ && window.__ICAR_ERRORS__.length > 0) {
+            window.__renderGlobalErrorUI__(window.__ICAR_ERRORS__[0]);
+        }
+
+        // =====================================================================
         // 1. CONSTANTS, SUBJECTS & BILINGUAL UI DICTIONARY
         // =====================================================================
         const KEYS = {
@@ -789,7 +1034,11 @@
             NEG_MARK: 'icar_v7_negmark',
             TIME_PER_Q: 'icar_v7_timeperq',
             API_KEY: 'icar_v7_api_key',
-            API_MODEL: 'icar_v7_api_model'
+            API_MODEL: 'icar_v7_api_model',
+            GH_OWNER: 'icar_v7_gh_owner',
+            GH_REPO: 'icar_v7_gh_repo',
+            GH_BRANCH: 'icar_v7_gh_branch',
+            GH_TOKEN: 'icar_v7_gh_token'
         };
 
         const SUBJECTS = [
@@ -860,6 +1109,8 @@
                 apiStatusActive: 'Custom API Key Active', apiStatusDefault: 'Using Default / Offline Mode',
                 setTimeTitle: 'Time per Question', setTimeSub: 'Duration allocated per question in CBT Mock Tests.',
                 setNegTitle: 'Negative Marking', setNegSub: 'Marks deducted for each wrong answer in CBT Mock Tests.',
+                setDiagTitle: 'Error & Diagnostics Log', setDiagSub: 'Inspect or copy any captured runtime, API, or PDF errors.',
+                btnViewErrors: 'View Error Log',
                 setStorageTitle: 'Local Storage Info', setStorageSub: 'All questions and test history stay safely on your device.',
                 setDanger: 'Danger Zone', btnClearCustom: 'Clear Custom / PDF Questions', btnResetHistory: 'Reset Test History',
                 badgeSaved: 'Saved Locally', btnRemove: 'Remove'
@@ -923,6 +1174,8 @@
                 apiStatusActive: 'कस्टम API Key सक्रिय', apiStatusDefault: 'डिफ़ॉल्ट / ऑफ़लाइन मोड',
                 setTimeTitle: 'प्रति प्रश्न समय', setTimeSub: 'CBT मॉक टेस्ट में प्रत्येक प्रश्न के लिए निर्धारित समय।',
                 setNegTitle: 'निगेटिव मार्किंग', setNegSub: 'CBT मॉक टेस्ट में हर गलत उत्तर पर कटने वाले अंक।',
+                setDiagTitle: 'एरर और डायग्नोस्टिक्स लॉग', setDiagSub: 'ऐप में आई किसी भी एरर को यहाँ देखें या कॉपी करें।',
+                btnViewErrors: 'एरर लॉग देखें',
                 setStorageTitle: 'लोकल स्टोरेज जानकारी', setStorageSub: 'सभी प्रश्न और टेस्ट इतिहास आपके डिवाइस पर सुरक्षित रहते हैं।',
                 setDanger: 'डेंजर ज़ोन', btnClearCustom: 'कस्टम / PDF प्रश्न हटाएं', btnResetHistory: 'टेस्ट इतिहास रीसेट करें',
                 badgeSaved: 'लोकल सेव्ड', btnRemove: 'हटाएं'
@@ -982,6 +1235,12 @@
             lang: 'en',
             apiKey: '',
             apiModel: 'gemini-2.5-flash',
+            ghOwner: 'codingbyamit',
+            ghRepo: 'examPrepApp',
+            ghBranch: 'master',
+            ghToken: '',
+            ghJsonFiles: [],
+            ghPdfFiles: [],
             negMark: 0.25,
             timePerQ: 60,
             questions: BUILTIN_QUESTIONS.map(q => JSON.parse(JSON.stringify(q))),
@@ -997,7 +1256,8 @@
             aiMode: 'topic',
             exam: null,
             lastResult: null,
-            timer: null
+            timer: null,
+            errorLog: []
         };
 
         let modalCb = null;
@@ -1035,31 +1295,38 @@
             try {
                 if (state.tab === 'dashboard') renderDashboard();
                 else if (state.tab === 'test') renderTestSetupInfo();
-                else if (state.tab === 'pdf') renderPdfApiStatus();
-                else if (state.tab === 'bank') renderBank();
+                else if (state.tab === 'pdf') { renderPdfApiStatus(); renderGitHubPdfList(); renderUploadedFilesManager(); }
+                else if (state.tab === 'bank') { renderUploadedFilesManager(); renderBank(); }
                 else if (state.tab === 'revision') renderRevision();
                 else if (state.tab === 'settings') renderSettings();
             } catch (err) {
                 console.error('Render error in tab ' + state.tab + ':', err);
+                reportError('UI Render (' + state.tab + ')', err);
             }
         }
 
         try {
             document.addEventListener('click', function (e) {
-                const tabBtn = e.target.closest('[data-tab]');
-                if (tabBtn) {
-                    const target = tabBtn.getAttribute('data-tab');
-                    if (target) switchTab(target);
-                    return;
-                }
+                try {
+                    const tabBtn = e.target.closest('[data-tab]');
+                    if (tabBtn) {
+                        const target = tabBtn.getAttribute('data-tab');
+                        if (target) switchTab(target);
+                        return;
+                    }
 
-                const actBtn = e.target.closest('[data-action]');
-                if (!actBtn) return;
-                const action = actBtn.getAttribute('data-action');
-                handleDelegatedAction(action, actBtn, e);
+                    const actBtn = e.target.closest('[data-action]');
+                    if (!actBtn) return;
+                    const action = actBtn.getAttribute('data-action');
+                    handleDelegatedAction(action, actBtn, e);
+                } catch (clickErr) {
+                    console.error('Action error:', clickErr);
+                    reportError('Button Action Error', clickErr);
+                }
             });
         } catch (navErr) {
             console.error('Critical navigation bind error:', navErr);
+            reportError('Navigation Bind Error', navErr);
         }
 
         // =====================================================================
@@ -1093,7 +1360,7 @@
             el.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold ' + (colors[type] || colors.info);
             el.textContent = msg;
             box.appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+            setTimeout(() => el.remove(), 4000);
         }
 
         function openConfirm(title, msg, okText, onOk, danger, cancelText) {
@@ -1119,20 +1386,18 @@
         }
 
         // =====================================================================
-        // 6. STORAGE (localStorage + IndexedDB FALLBACK)
+        // 6. STORAGE ENGINE (localStorage + IndexedDB FALLBACK)
         // =====================================================================
         function openIDB() {
             return new Promise((resolve, reject) => {
-                try {
-                    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-                    const req = indexedDB.open('ICARPrepV7DB', 1);
-                    req.onupgradeneeded = e => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
-                    };
-                    req.onsuccess = () => resolve(req.result);
-                    req.onerror = () => reject(req.error);
-                } catch (e) { reject(e); }
+                if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+                const req = indexedDB.open('icar_prep_db_v7', 1);
+                req.onupgradeneeded = e => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                };
+                req.onsuccess = e => resolve(e.target.result);
+                req.onerror = e => reject(e.target.error || new Error('IDB open error'));
             });
         }
 
@@ -1213,6 +1478,8 @@
                 id: String(raw.id || ('q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
                 subject: normalizeSubject(raw.subject, fallbackSubj || 'General Knowledge'),
                 source: (raw.source === 'pdf' || raw.source === 'ai' || raw.source === 'builtin') ? raw.source : (source || 'builtin'),
+                batchName: raw.batchName ? String(raw.batchName) : '',
+                ghFile: raw.ghFile ? String(raw.ghFile) : '',
                 en: { q: enQ, options: enOpts, exp: enExp },
                 hi: { q: hiQ, options: hiOpts, exp: hiExp },
                 ans: ans,
@@ -1220,11 +1487,12 @@
             };
         }
 
-        function saveAndSyncQuestions(newItems, sourceType) {
+        function saveAndSyncQuestions(newItems, sourceType, meta) {
             const seen = new Set(state.questions.map(q => q.en.q.trim().toLowerCase()));
             const added = [];
             newItems.forEach(item => {
-                const norm = normalizeQuestion(item, sourceType, item.subject || 'General Knowledge');
+                const enriched = meta ? Object.assign({}, item, meta) : item;
+                const norm = normalizeQuestion(enriched, sourceType, enriched.subject || 'General Knowledge');
                 if (!norm) return;
                 const key = norm.en.q.trim().toLowerCase();
                 if (!seen.has(key)) {
@@ -1241,10 +1509,30 @@
             return added;
         }
 
+        function detectDefaultGhRepo() {
+            let owner = 'codingbyamit';
+            let repo = 'examPrepApp';
+            try {
+                const host = window.location.hostname || '';
+                const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
+                if (host.endsWith('.github.io')) {
+                    const sub = host.replace(/\.github\.io$/i, '');
+                    if (sub) owner = sub;
+                    if (pathParts[0]) repo = pathParts[0];
+                }
+            } catch (ignore) {}
+            return { owner, repo, branch: 'master' };
+        }
+
         function loadStorageSync() {
             state.lang = safeGet(KEYS.LANG, 'en') === 'hi' ? 'hi' : 'en';
             state.apiKey = String(safeGet(KEYS.API_KEY, '') || '').trim();
             state.apiModel = String(safeGet(KEYS.API_MODEL, 'gemini-2.5-flash') || 'gemini-2.5-flash').trim();
+            const defGh = detectDefaultGhRepo();
+            state.ghOwner = String(safeGet(KEYS.GH_OWNER, defGh.owner) || defGh.owner).trim();
+            state.ghRepo = String(safeGet(KEYS.GH_REPO, defGh.repo) || defGh.repo).trim();
+            state.ghBranch = String(safeGet(KEYS.GH_BRANCH, defGh.branch) || defGh.branch).trim();
+            state.ghToken = String(safeGet(KEYS.GH_TOKEN, '') || '').trim();
             const nm = parseFloat(safeGet(KEYS.NEG_MARK, 0.25));
             state.negMark = [0, 0.25, 0.33].includes(nm) ? nm : 0.25;
             const tpq = parseInt(safeGet(KEYS.TIME_PER_Q, 60), 10);
@@ -1675,7 +1963,7 @@
         }
 
         // =====================================================================
-        // 10. GEMINI API HELPER (25s TIMEOUT + TRUNCATED JSON + DEVANAGARI CLEANER)
+        // 10. GEMINI API HELPER (DYNAMIC LISTMODELS + EXACT ERRORS + DEVANAGARI)
         // =====================================================================
         function cleanDevanagariText(raw) {
             let s = String(raw || '').replace(/\r/g, '\n');
@@ -1725,47 +2013,92 @@
             }
         }
 
-        function parseResilientJsonArray(rawText) {
-            if (!rawText || typeof rawText !== 'string') return [];
-            const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        function parseResilientJsonArray(raw) {
+            const cleaned = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
             try {
                 const parsed = JSON.parse(cleaned);
                 if (Array.isArray(parsed)) return parsed;
                 if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
-            } catch (e) {}
+            } catch (ignore) {}
 
+            // Balanced-brace object recovery for truncated JSON arrays
             const recovered = [];
-            let depth = 0, inStr = false, escaped = false, start = -1;
+            let depth = 0, inStr = false, escNext = false, start = -1;
             for (let i = 0; i < cleaned.length; i++) {
                 const ch = cleaned[i];
-                if (inStr) {
-                    if (escaped) escaped = false;
-                    else if (ch === '\\') escaped = true;
-                    else if (ch === '"') inStr = false;
-                } else {
-                    if (ch === '"') inStr = true;
-                    else if (ch === '{') {
-                        if (depth === 0) start = i;
-                        depth++;
-                    } else if (ch === '}') {
-                        depth--;
-                        if (depth === 0 && start !== -1) {
-                            try {
-                                const obj = JSON.parse(cleaned.slice(start, i + 1));
-                                if (obj && (obj.en || obj.q || obj.question)) recovered.push(obj);
-                            } catch (ignore) {}
-                            start = -1;
-                        }
+                if (escNext) { escNext = false; continue; }
+                if (ch === '\\') { escNext = true; continue; }
+                if (ch === '"') { inStr = !inStr; continue; }
+                if (inStr) continue;
+                if (ch === '{') {
+                    if (depth === 0) start = i;
+                    depth++;
+                } else if (ch === '}') {
+                    depth--;
+                    if (depth === 0 && start !== -1) {
+                        const slice = cleaned.slice(start, i + 1);
+                        try {
+                            const obj = JSON.parse(slice);
+                            if (obj && typeof obj === 'object') recovered.push(obj);
+                        } catch (ignore) {}
+                        start = -1;
                     }
                 }
             }
             return recovered;
         }
 
+        async function discoverGeminiModels(apiKey, timeoutMs) {
+            const controller = new AbortController();
+            const timerId = setTimeout(() => controller.abort(), timeoutMs || 25000);
+            try {
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+                    { method: 'GET', signal: controller.signal }
+                );
+                clearTimeout(timerId);
+                if (!res.ok) {
+                    let errBody = res.statusText || 'Request failed';
+                    try {
+                        const j = await res.json();
+                        if (j && j.error && j.error.message) errBody = j.error.message;
+                    } catch (ignore) {}
+                    const err = new Error(`HTTP ${res.status}: ${errBody}`);
+                    err.httpStatus = res.status;
+                    throw err;
+                }
+                const data = await res.json();
+                const all = Array.isArray(data && data.models) ? data.models : [];
+                const names = all
+                    .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                    .map(m => String(m.name || '').replace(/^models\//, ''))
+                    .filter(n => n && n.includes('gemini') && !/embedding|imagen|veo|aqa|tts|audio|live/i.test(n));
+
+                const rank = n => {
+                    if (/^gemini-2\.5-flash-lite$/i.test(n)) return 1;
+                    if (/^gemini-2\.5-flash$/i.test(n)) return 2;
+                    if (/^gemini-2\.0-flash-lite$/i.test(n)) return 3;
+                    if (/^gemini-2\.0-flash$/i.test(n)) return 4;
+                    if (/^gemini-3.*flash/i.test(n)) return 5;
+                    if (/flash-lite/i.test(n)) return 6;
+                    if (/flash/i.test(n)) return 7;
+                    return 10;
+                };
+                return Array.from(new Set(names)).sort((a, b) => rank(a) - rank(b));
+            } catch (err) {
+                clearTimeout(timerId);
+                if (err && err.name === 'AbortError') {
+                    const te = new Error('Connection timed out while contacting Google AI (check internet/VPN/AdBlocker)');
+                    te.isTimeout = true;
+                    throw te;
+                }
+                throw err;
+            }
+        }
+
         async function callGeminiMCQs(parts, defaultSubj, timeoutMs) {
             const apiKey = state.apiKey || '';
-            const model = apiKey ? (state.apiModel || 'gemini-2.5-flash') : 'gemini-3-flash-preview';
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            let model = apiKey ? (state.apiModel || 'gemini-2.5-flash') : 'gemini-3-flash-preview';
             const payload = {
                 contents: [{ role: 'user', parts }],
                 systemInstruction: {
@@ -1800,9 +2133,10 @@
             let lastErr = null;
             for (let attempt = 0; attempt <= 1; attempt++) {
                 if (state.pdfCancelled) throw new Error('Cancelled');
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
                 const controller = new AbortController();
                 state.activeAbortCtrl = controller;
-                const timerId = setTimeout(() => controller.abort(), timeoutMs || 25000);
+                const timerId = setTimeout(() => controller.abort(), timeoutMs || 45000);
                 try {
                     const res = await fetch(url, {
                         method: 'POST',
@@ -1820,16 +2154,40 @@
                             subject: defaultSubj !== 'AUTO' ? normalizeSubject(defaultSubj) : normalizeSubject(item.subject)
                         }));
                     }
-                    lastErr = new Error('HTTP ' + res.status);
+                    let errMsg = res.statusText || ('HTTP ' + res.status);
+                    try {
+                        const j = await res.json();
+                        if (j && j.error && j.error.message) errMsg = j.error.message;
+                    } catch (ignore) {}
+                    lastErr = new Error(`HTTP ${res.status}: ${errMsg}`);
+
+                    // Self-heal on 404 model not found by discovering active models
+                    if (res.status === 404 && apiKey && attempt === 0) {
+                        try {
+                            const found = await discoverGeminiModels(apiKey, 20000);
+                            if (found.length > 0 && found[0] !== model) {
+                                model = found[0];
+                                state.apiModel = model;
+                                safeSet(KEYS.API_MODEL, model);
+                                renderPdfApiStatus();
+                                continue;
+                            }
+                        } catch (discErr) {
+                            lastErr = discErr;
+                        }
+                    }
                 } catch (err) {
                     clearTimeout(timerId);
-                    lastErr = err;
+                    lastErr = (err && err.name === 'AbortError')
+                        ? new Error('Gemini API timed out after ' + Math.round((timeoutMs || 45000) / 1000) + 's')
+                        : err;
                     if (state.pdfCancelled) throw err;
                 } finally {
                     if (state.activeAbortCtrl === controller) state.activeAbortCtrl = null;
                 }
                 if (attempt < 1) await new Promise(r => setTimeout(r, 1200));
             }
+            if (lastErr) reportError('Gemini API', lastErr.message || String(lastErr));
             throw lastErr || new Error('Gemini API error');
         }
 
@@ -1869,6 +2227,493 @@
         // =====================================================================
         // 11. PDF UPLOAD & GUARANTEED 100% LIVE-SAVING EXTRACTION
         // =====================================================================
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(String(str || ''));
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function sanitizeJsonFilename(name) {
+            const base = String(name || 'pdf_questions')
+                .replace(/\.pdf$/i, '')
+                .replace(/\.json$/i, '')
+                .replace(/[^a-zA-Z0-9_\u0900-\u097F-]+/g, '_')
+                .replace(/^_+|_+$/g, '')
+                .slice(0, 60) || ('pdf_' + Date.now());
+            return base + '.json';
+        }
+
+        function ghHeaders(withAuth) {
+            const h = { 'Accept': 'application/vnd.github+json' };
+            if (withAuth && state.ghToken) h['Authorization'] = 'Bearer ' + state.ghToken;
+            return h;
+        }
+
+        function setGhFeedback(msg, tone) {
+            const box = document.getElementById('gh-test-feedback');
+            if (!box) return;
+            if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+            const styles = {
+                loading: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+                success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+                warning: 'bg-amber-50 border-amber-300 text-amber-900',
+                error: 'bg-rose-50 border-rose-300 text-rose-900'
+            };
+            box.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border break-words ' + (styles[tone] || styles.loading);
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        async function uploadJsonToGitHub(filename, questionsArr) {
+            if (!state.ghToken) {
+                const inpTok = document.getElementById('ghTokenInput');
+                if (inpTok && inpTok.value.trim()) {
+                    state.ghToken = inpTok.value.trim();
+                    safeSet(KEYS.GH_TOKEN, state.ghToken);
+                }
+            }
+            if (!state.ghToken) {
+                throw new Error('GitHub Token not set. Add your Personal Access Token in Settings to auto-save to json/ folder.');
+            }
+            const cleanName = sanitizeJsonFilename(filename);
+            const path = 'json/' + encodeURIComponent(cleanName);
+            const apiBase = `https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}/contents/${path}`;
+
+            // Check if file already exists to get its SHA for update
+            let existingSha = null;
+            try {
+                const checkRes = await fetch(apiBase + '?ref=' + encodeURIComponent(state.ghBranch), { headers: ghHeaders(true) });
+                if (checkRes.ok) {
+                    const j = await checkRes.json();
+                    if (j && j.sha) existingSha = j.sha;
+                }
+            } catch (ignore) {}
+
+            const payloadObj = {
+                fileName: cleanName,
+                sourcePdf: state.pdfName || cleanName,
+                savedAt: new Date().toISOString(),
+                count: questionsArr.length,
+                questions: questionsArr.map(q => ({ ...q, ghFile: cleanName, batchName: cleanName }))
+            };
+
+            const body = {
+                message: `Save ${questionsArr.length} MCQs to json/${cleanName}`,
+                content: utf8ToBase64(JSON.stringify(payloadObj, null, 2)),
+                branch: state.ghBranch
+            };
+            if (existingSha) body.sha = existingSha;
+
+            const putRes = await fetch(apiBase, {
+                method: 'PUT',
+                headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            if (!putRes.ok) {
+                let msg = putRes.statusText;
+                try { const j = await putRes.json(); if (j && j.message) msg = j.message; } catch (ignore) {}
+                throw new Error(`GitHub Save HTTP ${putRes.status}: ${msg}`);
+            }
+
+            // Tag local questions with ghFile so they stay linked
+            const idSet = new Set(questionsArr.map(x => x.id));
+            state.questions.forEach(q => {
+                if (idSet.has(q.id)) {
+                    q.ghFile = cleanName;
+                    q.batchName = cleanName;
+                }
+            });
+            safeSet(KEYS.QUESTIONS, state.questions);
+            await syncFromGitHubJson(true);
+            return cleanName;
+        }
+
+        async function ensurePdfFolderOnGitHub() {
+            if (!state.ghToken) return;
+            const checkUrl = `https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}/contents/pdf?ref=${encodeURIComponent(state.ghBranch)}`;
+            try {
+                const res = await fetch(checkUrl, { headers: ghHeaders(true) });
+                if (res.ok) return; // pdf/ folder already exists
+                if (res.status === 404) {
+                    const putUrl = `https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}/contents/pdf/README.md`;
+                    await fetch(putUrl, {
+                        method: 'PUT',
+                        headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            message: 'Create pdf/ folder for ICAR Prep Master',
+                            content: utf8ToBase64('# PDF Folder\n\nUpload your ICAR PDF files in this folder, then open Upload PDF tab in the app and click Refresh pdf/ Folder.\n'),
+                            branch: state.ghBranch
+                        })
+                    });
+                }
+            } catch (ignore) {}
+        }
+
+        async function exportQuestionsToGitHubNow(specificQuestions, specificFileName, btn) {
+            const inpTok = document.getElementById('ghTokenInput');
+            if (!state.ghToken && inpTok && inpTok.value.trim()) {
+                state.ghToken = inpTok.value.trim();
+                safeSet(KEYS.GH_TOKEN, state.ghToken);
+            }
+            if (!state.ghToken) {
+                const msg = '⚠️ Pehle Settings > GitHub Repository Sync mein apna GitHub Token paste karke Save karein!';
+                setGhFeedback(msg, 'warning');
+                toast(msg, 'warning');
+                switchTab('settings');
+                return;
+            }
+
+            const customQs = state.questions.filter(q => q.source !== 'builtin');
+            const toExport = Array.isArray(specificQuestions) && specificQuestions.length > 0
+                ? specificQuestions
+                : (customQs.length > 0 ? customQs : state.questions);
+
+            if (toExport.length === 0) {
+                toast('Export karne ke liye koi question nahi hai.', 'warning');
+                return;
+            }
+
+            const fname = specificFileName || (customQs.length > 0 ? 'icar_custom_questions.json' : 'icar_question_bank.json');
+            if (btn) btn.disabled = true;
+            setGhFeedback(`⏳ Creating json/ & pdf/ folders (if missing) and saving ${toExport.length} questions to json/${sanitizeJsonFilename(fname)}...`, 'loading');
+            toast(`☁️ Exporting ${toExport.length} questions to GitHub json/...`, 'info');
+
+            try {
+                // Auto-detect default branch if current branch is wrong
+                const repoRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}`, { headers: ghHeaders(true) });
+                if (repoRes.ok) {
+                    const repoData = await repoRes.json();
+                    if (repoData && repoData.default_branch && !state.ghBranch) {
+                        state.ghBranch = repoData.default_branch;
+                        safeSet(KEYS.GH_BRANCH, state.ghBranch);
+                    }
+                }
+
+                await ensurePdfFolderOnGitHub();
+                const savedName = await uploadJsonToGitHub(fname, toExport);
+                await scanGitHubPdfFolder(true);
+
+                const okMsg = `✅ Done! Saved ${toExport.length} questions to github.com/${state.ghOwner}/${state.ghRepo}/blob/${state.ghBranch}/json/${savedName} (json/ & pdf/ folders ready!)`;
+                setGhFeedback(okMsg, 'success');
+                toast(`☁️ Exported to GitHub json/${savedName}!`, 'success');
+            } catch (err) {
+                const errMsg = '❌ GitHub Export Failed: ' + (err.message || err);
+                setGhFeedback(errMsg, 'error');
+                reportError('GitHub Export Error', errMsg);
+                toast(errMsg, 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function syncFromGitHubJson(silent) {
+            const labelEl = document.getElementById('gh-repo-label');
+            if (labelEl) labelEl.textContent = `${state.ghOwner}/${state.ghRepo} (${state.ghBranch})`;
+            const statusLine = document.getElementById('gh-sync-status-line');
+
+            if (!state.ghOwner || !state.ghRepo) return 0;
+            const listUrl = `https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}/contents/json?ref=${encodeURIComponent(state.ghBranch)}`;
+
+            try {
+                const res = await fetch(listUrl, { headers: ghHeaders(Boolean(state.ghToken)) });
+                if (res.status === 404) {
+                    state.ghJsonFiles = [];
+                    if (statusLine) statusLine.textContent = 'Repo connected — json/ folder will be auto-created when you extract & save a PDF.';
+                    renderUploadedFilesManager();
+                    renderGitHubPdfList();
+                    return 0;
+                }
+                if (!res.ok) {
+                    let msg = res.statusText;
+                    try { const j = await res.json(); if (j && j.message) msg = j.message; } catch (ignore) {}
+                    throw new Error(`GitHub Sync HTTP ${res.status}: ${msg}`);
+                }
+
+                const files = await res.json();
+                const jsonFiles = (Array.isArray(files) ? files : []).filter(f => f.type === 'file' && /\.json$/i.test(f.name));
+                state.ghJsonFiles = jsonFiles.map(f => ({ name: f.name, sha: f.sha, size: f.size, download_url: f.download_url }));
+
+                const activeGhFileNames = new Set(jsonFiles.map(f => f.name));
+                // Remove local questions whose ghFile was deleted from GitHub
+                const beforeCount = state.questions.length;
+                state.questions = state.questions.filter(q => !q.ghFile || activeGhFileNames.has(q.ghFile));
+                if (state.questions.length !== beforeCount) safeSet(KEYS.QUESTIONS, state.questions);
+
+                let totalAdded = 0;
+                for (let i = 0; i < jsonFiles.length; i++) {
+                    const f = jsonFiles[i];
+                    try {
+                        const rawRes = await fetch(f.download_url + (f.download_url.includes('?') ? '&' : '?') + 't=' + Date.now());
+                        if (!rawRes.ok) continue;
+                        const parsed = await rawRes.json();
+                        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+                        const saved = saveAndSyncQuestions(arr, 'pdf', { ghFile: f.name, batchName: f.name });
+                        totalAdded += saved.length;
+                    } catch (fileErr) {
+                        console.warn('Could not load GitHub JSON:', f.name, fileErr);
+                    }
+                }
+
+                if (statusLine) {
+                    statusLine.textContent = `✅ Synced ${jsonFiles.length} file(s) from GitHub json/ folder (${state.questions.length} total questions in app).`;
+                }
+                updateBadges();
+                renderUploadedFilesManager();
+                renderGitHubPdfList();
+                renderCurrentTabSafely();
+                if (!silent) {
+                    toast(`☁️ Synced ${jsonFiles.length} GitHub JSON file(s) (+${totalAdded} new questions)!`, 'success');
+                }
+                return jsonFiles.length;
+            } catch (err) {
+                if (statusLine) statusLine.textContent = '⚠️ GitHub Sync: ' + (err.message || err);
+                if (!silent) {
+                    reportError('GitHub Sync Error', err);
+                    toast('GitHub Sync Error: ' + (err.message || err), 'error');
+                }
+                return 0;
+            }
+        }
+
+        async function scanGitHubPdfFolder(silent) {
+            const listEl = document.getElementById('gh-pdf-folder-list');
+            if (!state.ghOwner || !state.ghRepo) return;
+            const url = `https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}/contents/pdf?ref=${encodeURIComponent(state.ghBranch)}`;
+            try {
+                const res = await fetch(url, { headers: ghHeaders(Boolean(state.ghToken)) });
+                if (res.status === 404) {
+                    state.ghPdfFiles = [];
+                    renderGitHubPdfList();
+                    return;
+                }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const files = await res.json();
+                state.ghPdfFiles = (Array.isArray(files) ? files : [])
+                    .filter(f => f.type === 'file' && /\.pdf$/i.test(f.name))
+                    .map(f => ({ name: f.name, sha: f.sha, size: f.size, download_url: f.download_url }));
+                renderGitHubPdfList();
+            } catch (err) {
+                if (listEl) listEl.innerHTML = `<p class="text-amber-700">Could not scan pdf/ folder (${esc(err.message || err)}).</p>`;
+                if (!silent) toast('Could not scan pdf/ folder: ' + (err.message || err), 'warning');
+            }
+        }
+
+        function renderGitHubPdfList() {
+            const el = document.getElementById('gh-pdf-folder-list');
+            if (!el) return;
+            if (!state.ghPdfFiles || state.ghPdfFiles.length === 0) {
+                el.innerHTML = '<p class="text-slate-500">No PDFs found in <code>pdf/</code> folder yet. Upload any <code>.pdf</code> inside a <code>pdf</code> folder in your GitHub repo and click Refresh.</p>';
+                return;
+            }
+            const existingJsons = new Set((state.ghJsonFiles || []).map(f => f.name.toLowerCase()));
+            el.innerHTML = state.ghPdfFiles.map((f, idx) => {
+                const targetJson = sanitizeJsonFilename(f.name);
+                const alreadyDone = existingJsons.has(targetJson.toLowerCase());
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800 truncate">📄 ${esc(f.name)}</p>
+                            <p class="text-[11px] text-slate-500">${formatFileSize(f.size || 0)} • ${alreadyDone ? '<span class="text-emerald-700 font-bold">✅ Extracted in json/' + esc(targetJson) + '</span>' : '<span class="text-amber-700 font-semibold">Not extracted yet</span>'}</p>
+                        </div>
+                        <button type="button" data-action="gh-extract-pdf" data-idx="${idx}" class="px-3 py-1.5 rounded-lg ${alreadyDone ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-bold text-xs transition shrink-0">
+                            ${alreadyDone ? '🔄 Re-Extract' : '⚡ Extract & Save to json/'}
+                        </button>
+                    </div>`;
+            }).join('');
+        }
+
+        async function extractPdfFromGitHub(idx) {
+            const f = state.ghPdfFiles[idx];
+            if (!f || !f.download_url) return;
+            if (typeof window.pdfjsLib === 'undefined') {
+                toast('PDF.js not loaded yet.', 'error');
+                return;
+            }
+            toast(`Downloading ${f.name} from GitHub...`, 'info');
+            try {
+                const res = await fetch(f.download_url + '?t=' + Date.now());
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const buf = await res.arrayBuffer();
+                let doc = null;
+                try {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    doc = await window.pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+                } catch (workerErr) {
+                    doc = await window.pdfjsLib.getDocument({ data: buf.slice(0), disableWorker: true }).promise;
+                }
+                state.pdfDoc = doc;
+                state.pdfName = f.name;
+                document.getElementById('pdf-name').textContent = f.name + ' (GitHub pdf/)';
+                document.getElementById('pdf-meta').textContent = `${doc.numPages} pages • ${formatFileSize(f.size || buf.byteLength)}`;
+                const fromEl = document.getElementById('pdf-from');
+                const toEl = document.getElementById('pdf-to');
+                fromEl.value = 1; fromEl.max = doc.numPages;
+                toEl.value = doc.numPages; toEl.max = doc.numPages;
+                document.getElementById('pdf-config').classList.remove('hidden');
+                await extractPdf();
+            } catch (err) {
+                reportError('GitHub PDF Download', err);
+                toast('Failed to download GitHub PDF: ' + (err.message || err), 'error');
+            }
+        }
+
+        async function deleteJsonFromGitHub(filename, sha) {
+            if (!state.ghToken) {
+                toast('Add your GitHub Token in Settings to delete files from GitHub!', 'warning');
+                return;
+            }
+            const path = 'json/' + filename;
+            const url = `https://api.github.com/repos/${encodeURIComponent(state.ghOwner)}/${encodeURIComponent(state.ghRepo)}/contents/${path}`;
+            try {
+                let fileSha = sha;
+                if (!fileSha) {
+                    const r = await fetch(url + '?ref=' + encodeURIComponent(state.ghBranch), { headers: ghHeaders(true) });
+                    if (r.ok) { const j = await r.json(); fileSha = j.sha; }
+                }
+                const delRes = await fetch(url, {
+                    method: 'DELETE',
+                    headers: { ...ghHeaders(true), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: `Delete ${path} from ICAR Prep Master`,
+                        sha: fileSha,
+                        branch: state.ghBranch
+                    })
+                });
+                if (!delRes.ok) {
+                    let msg = delRes.statusText;
+                    try { const j = await delRes.json(); if (j && j.message) msg = j.message; } catch (ignore) {}
+                    throw new Error(`HTTP ${delRes.status}: ${msg}`);
+                }
+                // Remove locally as well
+                state.questions = state.questions.filter(q => q.ghFile !== filename && q.batchName !== filename);
+                state.ghJsonFiles = state.ghJsonFiles.filter(f => f.name !== filename);
+                safeSet(KEYS.QUESTIONS, state.questions);
+                updateBadges();
+                renderUploadedFilesManager();
+                renderGitHubPdfList();
+                renderCurrentTabSafely();
+                toast(`🗑️ Deleted ${filename} from GitHub & App!`, 'success');
+            } catch (err) {
+                reportError('GitHub Delete Error', err);
+                toast('Delete failed: ' + (err.message || err), 'error');
+            }
+        }
+
+        function deleteLocalBatch(batchName) {
+            const before = state.questions.length;
+            state.questions = state.questions.filter(q => (q.batchName || '') !== batchName);
+            const removed = before - state.questions.length;
+            safeSet(KEYS.QUESTIONS, state.questions);
+            updateBadges();
+            renderUploadedFilesManager();
+            renderCurrentTabSafely();
+            toast(`🗑️ Deleted "${batchName}" (${removed} questions removed).`, 'info');
+        }
+
+        function renderUploadedFilesManager() {
+            const containers = [
+                document.getElementById('pdf-uploaded-files-list'),
+                document.getElementById('bank-uploaded-files-list')
+            ].filter(Boolean);
+            if (containers.length === 0) return;
+
+            // Group GitHub json/ files
+            const ghFiles = state.ghJsonFiles || [];
+            const ghNameSet = new Set(ghFiles.map(f => f.name));
+
+            // Group local-only uploaded batches (not yet on GitHub json/)
+            const localBatchMap = {};
+            state.questions.forEach(q => {
+                if (q.source === 'builtin') return;
+                if (q.ghFile && ghNameSet.has(q.ghFile)) return;
+                const bName = q.batchName || (q.source === 'pdf' ? 'Local PDF Upload' : 'AI Generated');
+                if (!localBatchMap[bName]) localBatchMap[bName] = [];
+                localBatchMap[bName].push(q);
+            });
+            const localBatchNames = Object.keys(localBatchMap);
+
+            let html = '';
+
+            if (ghFiles.length === 0 && localBatchNames.length === 0) {
+                html = '<p class="text-xs text-slate-500 py-2">No uploaded PDF or GitHub <code>json/</code> files yet. Upload a PDF above to create your first saved set!</p>';
+            } else {
+                ghFiles.forEach(f => {
+                    const qs = state.questions.filter(q => q.ghFile === f.name || q.batchName === f.name);
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">☁️ json/${esc(f.name)}</p>
+                                <p class="text-[11px] text-emerald-800 font-semibold">${qs.length} questions • Synced on GitHub</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 shrink-0">
+                                <button type="button" data-action="file-test-gh" data-fname="${esc(f.name)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">▶ Test</button>
+                                <button type="button" data-action="file-del-gh" data-fname="${esc(f.name)}" data-sha="${esc(f.sha || '')}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">🗑️ Delete</button>
+                            </div>
+                        </div>`;
+                });
+
+                localBatchNames.forEach(bName => {
+                    const qs = localBatchMap[bName];
+                    html += `
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200">
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">📄 ${esc(bName)}</p>
+                                <p class="text-[11px] text-slate-500 font-semibold">${qs.length} questions • Local Browser Storage</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 shrink-0">
+                                <button type="button" data-action="file-test-local" data-bname="${esc(bName)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">▶ Test</button>
+                                <button type="button" data-action="file-push-gh" data-bname="${esc(bName)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">☁️ Save to GitHub</button>
+                                <button type="button" data-action="file-del-local" data-bname="${esc(bName)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition">🗑️ Delete</button>
+                            </div>
+                        </div>`;
+                });
+            }
+
+            containers.forEach(c => { c.innerHTML = html; });
+        }
+
+        async function testGitHubConnection(btn) {
+            const o = (document.getElementById('ghOwnerInput') && document.getElementById('ghOwnerInput').value.trim()) || state.ghOwner;
+            const r = (document.getElementById('ghRepoInput') && document.getElementById('ghRepoInput').value.trim()) || state.ghRepo;
+            const b = (document.getElementById('ghBranchInput') && document.getElementById('ghBranchInput').value.trim()) || state.ghBranch || 'master';
+            const tok = (document.getElementById('ghTokenInput') && document.getElementById('ghTokenInput').value.trim()) || '';
+
+            state.ghOwner = o; state.ghRepo = r; state.ghBranch = b; state.ghToken = tok;
+            safeSet(KEYS.GH_OWNER, o); safeSet(KEYS.GH_REPO, r); safeSet(KEYS.GH_BRANCH, b); safeSet(KEYS.GH_TOKEN, tok);
+            renderSettings();
+
+            if (btn) btn.disabled = true;
+            setGhFeedback(`⏳ Connecting to github.com/${o}/${r} (${b})...`, 'loading');
+            try {
+                const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(o)}/${encodeURIComponent(r)}`, { headers: ghHeaders(Boolean(tok)) });
+                if (!res.ok) {
+                    let msg = res.statusText;
+                    try { const j = await res.json(); if (j && j.message) msg = j.message; } catch (ignore) {}
+                    throw new Error(`HTTP ${res.status}: ${msg}`);
+                }
+                const repoData = await res.json();
+                const canPush = Boolean(repoData.permissions && repoData.permissions.push);
+                const count = await syncFromGitHubJson(true);
+                await scanGitHubPdfFolder(true);
+                const msg = tok
+                    ? (canPush
+                        ? `✅ Connected with Write Access! Synced ${count} JSON file(s) from ${o}/${r}. Auto-save & Delete ready!`
+                        : `⚠️ Repo connected (${count} JSON files), but your Token does NOT have write permission (enable Contents: Read & Write).`)
+                    : `✅ Public Repo Connected (Read-Only)! Synced ${count} JSON file(s). Add a Token to enable Auto-Save & Delete.`;
+                setGhFeedback(msg, canPush || !tok ? 'success' : 'warning');
+                toast(msg, 'success');
+            } catch (err) {
+                const msg = '❌ GitHub Error: ' + (err.message || err);
+                setGhFeedback(msg, 'error');
+                reportError('GitHub Test Error', msg);
+                toast(msg, 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
         function formatFileSize(bytes) {
             if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
             return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
@@ -1877,11 +2722,14 @@
         async function handlePdfFile(file) {
             if (!file) return;
             if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-                toast(state.lang === 'hi' ? 'कृपया केवल .pdf फ़ाइल चुनें।' : 'Please select a valid .pdf file.', 'warning');
+                const msg = state.lang === 'hi' ? 'कृपया केवल .pdf फ़ाइल चुनें।' : 'Please select a valid .pdf file.';
+                toast(msg, 'warning');
                 return;
             }
             if (typeof window.pdfjsLib === 'undefined') {
-                toast(state.lang === 'hi' ? 'PDF.js लोड हो रहा है, कृपया 2 सेकंड बाद पुनः प्रयास करें।' : 'PDF engine loading, please try again in a moment.', 'warning');
+                const msg = 'PDF.js library did not load (check internet connection or reload the page).';
+                reportError('PDF Loader', msg);
+                toast(msg, 'error');
                 return;
             }
 
@@ -1908,7 +2756,8 @@
                 toast(state.lang === 'hi' ? `PDF लोड हो गई (${doc.numPages} पेज)।` : `PDF loaded (${doc.numPages} pages).`, 'success');
             } catch (err) {
                 console.error('PDF load error:', err);
-                toast(state.lang === 'hi' ? 'PDF पढ़ने में त्रुटि।' : 'Could not read PDF file.', 'error');
+                reportError('PDF Load Failed', err);
+                toast((state.lang === 'hi' ? 'PDF पढ़ने में त्रुटि: ' : 'Could not read PDF: ') + (err.message || err), 'error');
             }
         }
 
@@ -1931,7 +2780,7 @@
         function appendPdfLog(msg, tone) {
             const logEl = document.getElementById('pdf-live-log');
             if (!logEl) return;
-            const color = tone === 'ok' ? 'text-emerald-300' : tone === 'warn' ? 'text-amber-300' : 'text-slate-300';
+            const color = tone === 'ok' ? 'text-emerald-300' : tone === 'err' ? 'text-rose-400 font-bold' : tone === 'warn' ? 'text-amber-300' : 'text-slate-300';
             const line = document.createElement('div');
             line.className = color;
             line.textContent = '• ' + msg;
@@ -1966,12 +2815,14 @@
             pBar.style.width = '5%'; pPct.textContent = '5%'; pCount.textContent = '';
 
             let sessionSavedCount = 0;
+            let lastApiErrMsg = '';
             let textAll = '';
             const scanned = [];
 
             const saveChunkLive = (items, label) => {
                 if (!items || items.length === 0) return 0;
-                const newlySaved = saveAndSyncQuestions(items, 'pdf');
+                const batchTag = state.pdfName || ('PDF_' + new Date().toISOString().slice(0, 10));
+                const newlySaved = saveAndSyncQuestions(items, 'pdf', { batchName: batchTag });
                 if (newlySaved.length > 0) {
                     state.lastPdfSaved = [...state.lastPdfSaved, ...newlySaved];
                     sessionSavedCount += newlySaved.length;
@@ -2023,7 +2874,7 @@
                     const chunkLabel = `Chunk ${i + 1}/${chunks.length}`;
                     pLabel.textContent = state.lang === 'hi' ? `खंड ${i + 1}/${chunks.length} प्रोसेस हो रहा है...` : `Processing ${chunkLabel}...`;
                     try {
-                        let chunkItems = await callGeminiMCQs([{ text: `${modeInst}\n${subjInst}\nProvide BOTH clean English (en) and clean Unicode Devanagari Hindi (hi) without broken spaces or matras. Ignore page headers/footers.\n\nContent:\n"""\n${chunks[i]}\n"""` }], subjTag, 25000);
+                        let chunkItems = await callGeminiMCQs([{ text: `${modeInst}\n${subjInst}\nProvide BOTH clean English (en) and clean Unicode Devanagari Hindi (hi) without broken spaces or matras. Ignore page headers/footers.\n\nContent:\n"""\n${chunks[i]}\n"""` }], subjTag, 45000);
                         if (chunkItems.length === 0) chunkItems = regexFallbackParse(chunks[i], subjTag);
                         const savedNow = saveChunkLive(chunkItems, chunkLabel);
                         appendPdfLog(`${chunkLabel}: ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
@@ -2031,7 +2882,7 @@
                         if (state.pdfCancelled) break;
                         const rxItems = regexFallbackParse(chunks[i], subjTag);
                         const savedNow = saveChunkLive(rxItems, chunkLabel);
-                        appendPdfLog(`${chunkLabel} (offline fallback): ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
+                        appendPdfLog(`${chunkLabel} (offline fallback — ${e.message || 'API error'}): ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
                     }
                     done++;
                     const pct = 25 + Math.round((done / totalTasks) * 70);
@@ -2052,11 +2903,14 @@
                         const res = await callGeminiMCQs([
                             { text: `${modeInst}\n${subjInst}\nRead this PDF page image accurately. Preserve clean Unicode Devanagari Hindi with NO broken spaces or broken matras. Ignore page headers/footers (like "Page 7 of 10" or exam title banners). Extract EVERY MCQ on the page with both English (en) and Hindi (hi) fields.` },
                             { inlineData: { mimeType: 'image/jpeg', data: b64 } }
-                        ], subjTag, 25000);
+                        ], subjTag, 45000);
                         const savedNow = saveChunkLive(res, scanLabel);
                         appendPdfLog(`${scanLabel}: ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
                     } catch (e) {
-                        if (!state.pdfCancelled) appendPdfLog(`${scanLabel}: skipped (${e.message || 'timeout/error'})`, 'warn');
+                        if (!state.pdfCancelled) {
+                            lastApiErrMsg = e && e.message ? e.message : String(e);
+                            appendPdfLog(`${scanLabel} FAILED: ${lastApiErrMsg}`, 'err');
+                        }
                     }
                     done++;
                     const pct = 25 + Math.round((done / totalTasks) * 70);
@@ -2064,7 +2918,9 @@
                 }
             } catch (err) {
                 console.error('PDF extraction error:', err);
-                appendPdfLog('Completed with partial error — all extracted questions were kept.', 'warn');
+                lastApiErrMsg = err && err.message ? err.message : String(err);
+                reportError('PDF Extraction Error', err);
+                appendPdfLog('Error: ' + lastApiErrMsg, 'err');
             } finally {
                 pBar.style.width = '100%';
                 pPct.textContent = '100%';
@@ -2080,11 +2936,31 @@
                 renderCurrentTabSafely();
                 if (state.lastPdfSaved.length > 0) {
                     renderPdfResults();
+                    renderUploadedFilesManager();
                     toast(state.lang === 'hi'
                         ? `✅ ${sessionSavedCount} प्रश्न निकाले गए और लोकल सेव हो गए! (कुल: ${state.questions.length})`
                         : `✅ ${sessionSavedCount} questions extracted & saved locally! (Total: ${state.questions.length})`, 'success');
+
+                    // Auto-save to GitHub json/ folder if Token is configured
+                    if (state.ghToken) {
+                        const targetJsonName = sanitizeJsonFilename(state.pdfName || ('pdf_' + Date.now()));
+                        appendPdfLog(`Uploading to GitHub json/${targetJsonName}...`, 'info');
+                        uploadJsonToGitHub(targetJsonName, state.lastPdfSaved)
+                            .then(savedFile => {
+                                appendPdfLog(`☁️ Saved to GitHub: json/${savedFile}!`, 'ok');
+                                toast(`☁️ Auto-saved to GitHub json/${savedFile}!`, 'success');
+                            })
+                            .catch(ghErr => {
+                                appendPdfLog(`GitHub auto-save failed: ${ghErr.message || ghErr}`, 'err');
+                                reportError('GitHub Auto-Save', ghErr);
+                            });
+                    }
                 } else {
-                    toast(state.lang === 'hi' ? 'इस PDF से कोई नया प्रश्न नहीं मिला।' : 'No new questions could be extracted from this PDF.', 'warning');
+                    const failMsg = lastApiErrMsg
+                        ? `PDF extraction failed: ${lastApiErrMsg}`
+                        : (state.lang === 'hi' ? 'इस PDF से कोई नया प्रश्न नहीं मिला।' : 'No new questions could be extracted from this PDF.');
+                    if (lastApiErrMsg) reportError('PDF Extraction Failed', lastApiErrMsg);
+                    toast(failMsg, lastApiErrMsg ? 'error' : 'warning');
                 }
             }
         }
@@ -2125,6 +3001,9 @@
         // 12. AI GENERATOR
         // =====================================================================
         async function runAiGenerator() {
+            const errBox = document.getElementById('ai-error-box');
+            if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+
             let subj, count, prompt;
             if (state.aiMode === 'topic') {
                 subj = document.getElementById('ai-topic-subj').value;
@@ -2147,7 +3026,7 @@
             st.classList.remove('hidden');
 
             try {
-                const items = await callGeminiMCQs([{ text: prompt }], subj, 25000);
+                const items = await callGeminiMCQs([{ text: prompt }], subj, 45000);
                 if (items.length === 0) throw new Error('Empty response');
                 const saved = saveAndSyncQuestions(items, 'ai');
                 state.lastAiSaved = saved.length > 0 ? saved : items.map(q => normalizeQuestion(q, 'ai')).filter(Boolean);
@@ -2155,7 +3034,9 @@
                 toast(state.lang === 'hi' ? `✅ ${saved.length} प्रश्न बनाए गए और लोकल सेव हो गए!` : `✅ ${saved.length} MCQs generated & saved locally!`, 'success');
             } catch (err) {
                 console.error(err);
-                toast(state.lang === 'hi' ? 'AI प्रश्न बनाने में त्रुटि।' : 'Failed to generate MCQs. Try again.', 'error');
+                const msg = (err && err.message) ? err.message : 'Failed to generate MCQs.';
+                reportError('AI Generator', msg);
+                toast(msg, 'error');
             } finally {
                 btn.disabled = false;
                 st.classList.add('hidden');
@@ -2188,7 +3069,7 @@
         }
 
         // =====================================================================
-        // 13. QUESTION BANK, REVISION BANK, SETTINGS & API TEST
+        // 13. QUESTION BANK, REVISION BANK, SETTINGS & API TEST (LISTMODELS)
         // =====================================================================
         function renderBank() {
             const qText = (document.getElementById('bank-search') ? document.getElementById('bank-search').value : '').trim().toLowerCase();
@@ -2307,35 +3188,41 @@
                 }
             }
 
-            const tpqEl = document.getElementById('set-time-per-q');
-            if (tpqEl) tpqEl.value = String(state.timePerQ);
-            const nmEl = document.getElementById('set-neg-mark');
-            if (nmEl) nmEl.value = String(state.negMark);
+            const ghO = document.getElementById('ghOwnerInput');
+            const ghR = document.getElementById('ghRepoInput');
+            const ghB = document.getElementById('ghBranchInput');
+            const ghT = document.getElementById('ghTokenInput');
+            const ghSt = document.getElementById('gh-token-status');
+            if (ghO && document.activeElement !== ghO) ghO.value = state.ghOwner || '';
+            if (ghR && document.activeElement !== ghR) ghR.value = state.ghRepo || '';
+            if (ghB && document.activeElement !== ghB) ghB.value = state.ghBranch || 'master';
+            if (ghT && document.activeElement !== ghT) ghT.value = state.ghToken || '';
+            if (ghSt) {
+                if (state.ghToken) {
+                    ghSt.textContent = 'Read + Write Token Active';
+                    ghSt.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                } else {
+                    ghSt.textContent = 'Read-Only (No Token)';
+                    ghSt.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+                }
+            }
 
             const total = state.questions.length;
-            const builtinCount = state.questions.filter(q => q.source === 'builtin').length;
-            document.getElementById('set-total').textContent = total;
-            document.getElementById('set-builtin').textContent = builtinCount;
-            document.getElementById('set-custom').textContent = total - builtinCount;
-            const eng = document.getElementById('set-engine-badge');
-            if (eng) eng.textContent = state.storageEngine + ' Active';
-        }
-
-        function exportJSON() {
-            try {
-                const blob = new Blob([JSON.stringify(state.questions, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'icar_prep_questions_' + new Date().toISOString().slice(0, 10) + '.json';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                URL.revokeObjectURL(url);
-                toast(state.lang === 'hi' ? 'JSON बैकअप डाउनलोड हो गया।' : 'JSON backup downloaded.', 'success');
-            } catch (e) {
-                toast('Export failed.', 'error');
-            }
+            const builtin = state.questions.filter(q => q.source === 'builtin').length;
+            const custom = total - builtin;
+            const elTotal = document.getElementById('set-total');
+            const elBuilt = document.getElementById('set-builtin');
+            const elCust = document.getElementById('set-custom');
+            const elEng = document.getElementById('set-engine-badge');
+            const elTime = document.getElementById('set-time-per-q');
+            const elNeg = document.getElementById('set-neg-mark');
+            if (elTotal) elTotal.textContent = total;
+            if (elBuilt) elBuilt.textContent = builtin;
+            if (elCust) elCust.textContent = custom;
+            if (elEng) elEng.textContent = state.storageEngine + ' Active';
+            if (elTime) elTime.value = String(state.timePerQ);
+            if (elNeg) elNeg.value = String(state.negMark);
+            updateErrorCounts();
         }
 
         function setApiFeedback(msg, tone) {
@@ -2352,117 +3239,125 @@
                 warning: 'bg-amber-50 border-amber-300 text-amber-900',
                 error: 'bg-rose-50 border-rose-300 text-rose-900'
             };
-            box.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border transition ' + (styles[tone] || styles.loading);
+            box.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border break-words ' + (styles[tone] || styles.loading);
             box.textContent = msg;
             box.classList.remove('hidden');
         }
 
         async function testGeminiApiKey(btn) {
             const inp = document.getElementById('geminiApiKeyInput');
-            const inputVal = inp ? inp.value.trim() : '';
-            const storedVal = String(safeGet(KEYS.API_KEY, '') || '').trim();
-            const keyToTest = inputVal || state.apiKey || storedVal;
-
-            if (!keyToTest) {
+            const key = (inp ? inp.value : state.apiKey || '').trim();
+            if (!key) {
                 const msg = state.lang === 'hi'
-                    ? '⚠️ कृपया पहले अपनी Gemini API Key दर्ज करें (AIza... से शुरू होती है)।'
-                    : '⚠️ Please enter your Gemini API Key first (starts with AIza...)';
+                    ? '⚠️ कृपया पहले अपनी Gemini API Key पेस्ट करें।'
+                    : '⚠️ Please enter your Gemini API Key first.';
                 setApiFeedback(msg, 'warning');
                 toast(msg, 'warning');
                 return;
             }
 
             if (btn) btn.disabled = true;
-            const origText = btn ? btn.textContent : '';
-            if (btn) btn.textContent = state.lang === 'hi' ? '⏳ जांच हो रही है...' : '⏳ Testing...';
-            setApiFeedback(
-                state.lang === 'hi' ? '⏳ API Key की जांच हो रही है...' : '⏳ Testing API key... / API जांच हो रही है...',
-                'loading'
-            );
-
-            const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-            let lastStatus = 0;
-            let lastErrMsg = '';
-            let workingModel = '';
+            setApiFeedback(state.lang === 'hi' ? '⏳ Step 1/2: Google AI से उपलब्ध मॉडल खोजे जा रहे हैं...' : '⏳ Step 1/2: Connecting to Google AI & discovering active models...', 'loading');
 
             try {
-                for (let i = 0; i < modelsToTry.length; i++) {
-                    const model = modelsToTry[i];
-                    const controller = new AbortController();
-                    const timerId = setTimeout(() => controller.abort(), 15000);
+                const discovered = await discoverGeminiModels(key, 25000);
+                const candidates = discovered.length > 0
+                    ? discovered.slice(0, 4)
+                    : ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 
+                let lastErrorMsg = '';
+                for (let i = 0; i < candidates.length; i++) {
+                    const model = candidates[i];
+                    setApiFeedback(
+                        state.lang === 'hi'
+                            ? `⏳ Step 2/2: ${model} टेस्ट किया जा रहा है...`
+                            : `⏳ Step 2/2: Verifying model ${model}...`,
+                        'loading'
+                    );
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 30000);
                     try {
                         const res = await fetch(
-                            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keyToTest)}`,
+                            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
                             {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] }),
-                                signal: controller.signal
+                                body: JSON.stringify({
+                                    contents: [{ role: 'user', parts: [{ text: 'Reply OK' }] }],
+                                    generationConfig: { maxOutputTokens: 16 }
+                                }),
+                                signal: ctrl.signal
                             }
                         );
-                        clearTimeout(timerId);
+                        clearTimeout(tid);
 
                         if (res.ok) {
-                            workingModel = model;
+                            state.apiKey = key;
+                            state.apiModel = model;
+                            safeSet(KEYS.API_KEY, key);
+                            safeSet(KEYS.API_MODEL, model);
+                            renderSettings();
+                            renderPdfApiStatus();
+                            const okMsg = state.lang === 'hi'
+                                ? `✅ API Key काम कर रही है! (मॉडल: ${model}) — लोकल सेव हो गई।`
+                                : `✅ API Key is Working! (Model: ${model}) — Saved locally.`;
+                            setApiFeedback(okMsg, 'success');
+                            toast(okMsg, 'success');
+                            return;
+                        }
+
+                        let errText = res.statusText || ('HTTP ' + res.status);
+                        try {
+                            const errJson = await res.json();
+                            if (errJson && errJson.error && errJson.error.message) errText = errJson.error.message;
+                        } catch (ignore) {}
+                        lastErrorMsg = `Error ${res.status} (${model}): ${errText}`;
+                        if (res.status === 400 || res.status === 401 || res.status === 403) break;
+                    } catch (fetchErr) {
+                        clearTimeout(tid);
+                        if (fetchErr && fetchErr.name === 'AbortError') {
+                            lastErrorMsg = `Timeout after 30s on ${model} (check internet/VPN/Private DNS)`;
+                        } else {
+                            lastErrorMsg = `Network Error: ${(fetchErr && fetchErr.message) || 'Failed to fetch'}`;
                             break;
                         }
-
-                        lastStatus = res.status;
-                        let errBody = '';
-                        try {
-                            const j = await res.json();
-                            errBody = (j && j.error && j.error.message) ? j.error.message : res.statusText;
-                        } catch (ignore) {
-                            errBody = res.statusText || 'Request failed';
-                        }
-                        lastErrMsg = errBody;
-
-                        const isModelNotFound = res.status === 404 || /not found|not supported/i.test(errBody);
-                        if (isModelNotFound && i < modelsToTry.length - 1) {
-                            setApiFeedback(
-                                state.lang === 'hi'
-                                    ? `⏳ ${model} उपलब्ध नहीं है, ${modelsToTry[i + 1]} टेस्ट कर रहे हैं...`
-                                    : `⏳ ${model} unavailable, trying ${modelsToTry[i + 1]}...`,
-                                'loading'
-                            );
-                            continue;
-                        }
-                        break;
-                    } catch (fetchErr) {
-                        clearTimeout(timerId);
-                        lastStatus = 0;
-                        lastErrMsg = fetchErr && fetchErr.name === 'AbortError'
-                            ? 'Request timed out after 15s (check internet connection)'
-                            : (fetchErr && fetchErr.message ? fetchErr.message : 'Network error');
-                        break;
                     }
                 }
 
-                if (workingModel) {
-                    state.apiKey = keyToTest;
-                    state.apiModel = workingModel;
-                    safeSet(KEYS.API_KEY, state.apiKey);
-                    safeSet(KEYS.API_MODEL, workingModel);
-                    renderSettings();
-                    renderPdfApiStatus();
-                    const okMsg = state.lang === 'hi'
-                        ? `✅ API Key काम कर रही है! (Model: ${workingModel}) — लोकल सेव हो गई।`
-                        : `✅ API Key is Working! (Model: ${workingModel}) — Saved locally.`;
-                    setApiFeedback(okMsg, 'success');
-                    toast(okMsg, 'success');
-                } else {
-                    const failMsg = lastStatus
-                        ? `❌ Error ${lastStatus}: ${lastErrMsg}`
-                        : `❌ Network Error: ${lastErrMsg}`;
-                    setApiFeedback(failMsg, 'error');
-                    toast(failMsg, 'error');
-                }
+                const failMsg = '❌ ' + (lastErrorMsg || 'API key test failed.');
+                setApiFeedback(failMsg, 'error');
+                reportError('Gemini API Test', failMsg);
+                toast(failMsg, 'error');
+            } catch (err) {
+                const failMsg = '❌ ' + ((err && err.message) || 'API key test failed.');
+                setApiFeedback(failMsg, 'error');
+                reportError('Gemini API Test', failMsg);
+                toast(failMsg, 'error');
             } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = origText || t('btnTestKey');
-                }
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function exportJSON() {
+            try {
+                const data = JSON.stringify({
+                    exportedAt: new Date().toISOString(),
+                    count: state.questions.length,
+                    questions: state.questions
+                }, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'icar_question_bank_backup.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                toast(state.lang === 'hi' ? 'JSON बैकअप डाउनलोड हो गया!' : 'JSON backup downloaded!', 'success');
+            } catch (err) {
+                reportError('Export JSON', err);
+                toast('Export failed: ' + (err.message || err), 'error');
             }
         }
 
@@ -2470,7 +3365,31 @@
         // 14. CENTRAL DELEGATED ACTION HANDLER
         // =====================================================================
         function handleDelegatedAction(action, btn, e) {
-            if (action === 'toggle-lang') {
+            if (action === 'err-dismiss') {
+                const b = document.getElementById('global-error-banner');
+                if (b) b.classList.add('hidden');
+            } else if (action === 'err-copy-last') {
+                const errs = window.__ICAR_ERRORS__ || [];
+                if (errs[0]) copyTextSafe(`[${errs[0].time}] ${errs[0].context}: ${errs[0].message}\n${errs[0].stack || ''}`);
+            } else if (action === 'err-open-log') {
+                renderErrorLogModal();
+                const m = document.getElementById('error-log-modal');
+                if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+            } else if (action === 'err-close-log') {
+                const m = document.getElementById('error-log-modal');
+                if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            } else if (action === 'err-copy-all') {
+                const errs = window.__ICAR_ERRORS__ || [];
+                const dump = errs.map(x => `[${x.time}] ${x.context}: ${x.message}\n${x.stack || ''}`).join('\n---\n');
+                copyTextSafe(dump || 'No errors logged.');
+            } else if (action === 'err-clear-all') {
+                window.__ICAR_ERRORS__ = [];
+                updateErrorCounts();
+                renderErrorLogModal();
+                const b = document.getElementById('global-error-banner');
+                if (b) b.classList.add('hidden');
+                toast('Error logs cleared.', 'info');
+            } else if (action === 'toggle-lang') {
                 setLang(state.lang === 'en' ? 'hi' : 'en');
             } else if (action === 'set-lang-en') {
                 setLang('en');
@@ -2538,6 +3457,111 @@
                 toast(state.lang === 'hi' ? 'API Key हटा दी गई।' : 'API Key cleared.', 'info');
             } else if (action === 'api-test') {
                 testGeminiApiKey(btn);
+            } else if (action === 'gh-toggle-vis') {
+                const inp = document.getElementById('ghTokenInput');
+                if (!inp) return;
+                const isPass = inp.type === 'password';
+                inp.type = isPass ? 'text' : 'password';
+                btn.textContent = isPass ? 'Hide' : 'Show';
+            } else if (action === 'gh-save-settings') {
+                state.ghOwner = (document.getElementById('ghOwnerInput').value || '').trim() || 'codingbyamit';
+                state.ghRepo = (document.getElementById('ghRepoInput').value || '').trim() || 'examPrepApp';
+                state.ghBranch = (document.getElementById('ghBranchInput').value || '').trim() || 'master';
+                state.ghToken = (document.getElementById('ghTokenInput').value || '').trim();
+                safeSet(KEYS.GH_OWNER, state.ghOwner);
+                safeSet(KEYS.GH_REPO, state.ghRepo);
+                safeSet(KEYS.GH_BRANCH, state.ghBranch);
+                safeSet(KEYS.GH_TOKEN, state.ghToken);
+                renderSettings();
+                toast('GitHub settings saved!', 'success');
+            } else if (action === 'gh-clear-token') {
+                state.ghToken = '';
+                safeSet(KEYS.GH_TOKEN, '');
+                const inp = document.getElementById('ghTokenInput');
+                if (inp) inp.value = '';
+                setGhFeedback('', '');
+                renderSettings();
+                toast('GitHub token cleared.', 'info');
+            } else if (action === 'gh-test-sync') {
+                testGitHubConnection(btn);
+            } else if (action === 'gh-export-now') {
+                exportQuestionsToGitHubNow(null, null, btn);
+            } else if (action === 'pdf-save-gh') {
+                const fname = state.pdfName ? sanitizeJsonFilename(state.pdfName) : ('pdf_' + Date.now() + '.json');
+                exportQuestionsToGitHubNow(state.lastPdfSaved, fname, btn);
+            } else if (action === 'gh-sync-now') {
+                syncFromGitHubJson(false);
+                scanGitHubPdfFolder(true);
+            } else if (action === 'gh-scan-pdfs') {
+                scanGitHubPdfFolder(false);
+            } else if (action === 'gh-extract-pdf') {
+                const idx = parseInt(btn.getAttribute('data-idx'), 10);
+                if (!Number.isNaN(idx)) extractPdfFromGitHub(idx);
+            } else if (action === 'file-test-gh') {
+                const fname = btn.getAttribute('data-fname');
+                const qs = state.questions.filter(q => q.ghFile === fname || q.batchName === fname);
+                if (qs.length > 0) startExam(qs, fname);
+            } else if (action === 'file-del-gh') {
+                const fname = btn.getAttribute('data-fname');
+                const sha = btn.getAttribute('data-sha');
+                openConfirm(
+                    'Delete from GitHub?',
+                    `Delete "json/${fname}" permanently from GitHub repository & remove its questions from the app?`,
+                    'Delete Permanently',
+                    () => deleteJsonFromGitHub(fname, sha),
+                    true
+                );
+            } else if (action === 'file-test-local') {
+                const bname = btn.getAttribute('data-bname');
+                const qs = state.questions.filter(q => (q.batchName || (q.source === 'pdf' ? 'Local PDF Upload' : 'AI Generated')) === bname && q.source !== 'builtin');
+                if (qs.length > 0) startExam(qs, bname);
+            } else if (action === 'file-push-gh') {
+                const bname = btn.getAttribute('data-bname');
+                const qs = state.questions.filter(q => (q.batchName || (q.source === 'pdf' ? 'Local PDF Upload' : 'AI Generated')) === bname && q.source !== 'builtin');
+                if (!state.ghToken) {
+                    toast('Add your GitHub Token in Settings first to save to json/ folder!', 'warning');
+                    switchTab('settings');
+                    return;
+                }
+                if (qs.length > 0) {
+                    toast(`Uploading ${bname} to GitHub json/...`, 'info');
+                    uploadJsonToGitHub(bname, qs)
+                        .then(f => toast(`☁️ Saved to GitHub json/${f}!`, 'success'))
+                        .catch(err => { reportError('GitHub Upload', err); toast('Upload failed: ' + (err.message || err), 'error'); });
+                }
+            } else if (action === 'file-del-local') {
+                const bname = btn.getAttribute('data-bname');
+                openConfirm(
+                    'Delete Uploaded Set?',
+                    `Remove all locally saved questions from "${bname}"?`,
+                    'Delete Set',
+                    () => deleteLocalBatch(bname),
+                    true
+                );
+            } else if (action === 'err-banner-dismiss') {
+                const b = document.getElementById('global-error-banner');
+                if (b) b.classList.add('hidden');
+            } else if (action === 'err-banner-copy') {
+                const txt = document.getElementById('global-error-text');
+                if (txt) copyTextSafe(txt.textContent || '');
+            } else if (action === 'err-log-open') {
+                renderErrorLogModal();
+                const m = document.getElementById('error-log-modal');
+                if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+            } else if (action === 'err-log-close') {
+                const m = document.getElementById('error-log-modal');
+                if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            } else if (action === 'err-log-clear') {
+                window.__ICAR_ERRORS__ = [];
+                updateErrorCounts();
+                renderErrorLogModal();
+                const b = document.getElementById('global-error-banner');
+                if (b) b.classList.add('hidden');
+                toast(state.lang === 'hi' ? 'एरर लॉग साफ़ हो गया।' : 'Error log cleared.', 'info');
+            } else if (action === 'err-log-copy') {
+                const errs = window.__ICAR_ERRORS__ || [];
+                const allTxt = errs.map(er => `[${er.time}] [${er.context}] ${er.message}\n${er.stack || ''}`).join('\n---\n');
+                copyTextSafe(allTxt || 'No errors logged.');
             } else if (action === 'cbt-prev') {
                 if (state.exam && state.exam.idx > 0) { state.exam.idx--; renderExamQuestion(); }
             } else if (action === 'cbt-clear') {
@@ -2703,10 +3727,11 @@
                         const parsed = JSON.parse(ev.target.result);
                         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
                         const saved = saveAndSyncQuestions(arr, 'pdf');
-                        if (saved.length === 0) throw new Error('No new valid questions');
+                        if (saved.length === 0) throw new Error('No new valid questions found in JSON file.');
                         toast(state.lang === 'hi' ? `${saved.length} प्रश्न इम्पोर्ट हो गए!` : `Imported ${saved.length} questions!`, 'success');
                     } catch (err) {
-                        toast(state.lang === 'hi' ? 'अमान्य JSON फ़ाइल।' : 'Invalid JSON file.', 'error');
+                        reportError('JSON Import Failed', err);
+                        toast((state.lang === 'hi' ? 'अमान्य JSON फ़ाइल: ' : 'Invalid JSON file: ') + (err.message || err), 'error');
                     }
                     e.target.value = '';
                 };
@@ -2720,8 +3745,12 @@
             applyLanguage();
             switchTab('dashboard');
             checkIDBAsync();
+            // Auto-fetch saved JSON question sets & scan pdf/ folder from GitHub on load/refresh
+            syncFromGitHubJson(true);
+            scanGitHubPdfFolder(true);
         } catch (bootErr) {
             console.error('Boot error:', bootErr);
+            reportError('App Boot Error', bootErr);
         }
     });
     </script>
