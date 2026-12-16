@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>ICAR T-3 / T-4 Prep Master</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PDF.js v3.11.174 CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <!-- Google Fonts: Inter + Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-view:not(.hidden) { animation: fadeSlide 0.15s ease-out; }
+        .mobile-bottom-nav {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-20 md:pb-0">
+
+    <!-- Custom In-App Confirmation Modal (No window.alert / window.confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Confirm</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6 leading-relaxed whitespace-pre-line"></p>
+            <div class="flex flex-wrap justify-end gap-3">
+                <button type="button" data-action="modal-cancel" id="modal-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+                <button type="button" data-action="modal-ok" id="modal-ok" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Header & 7-Tab Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" data-tab="dashboard" class="flex items-center gap-3 text-left group">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0 group-hover:bg-indigo-700 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight" data-i18n="appTitle">ICAR T-3 / T-4 Prep Master</h1>
+                        <p class="text-xs text-slate-500 font-medium" data-i18n="appSubtitle">Bilingual CBT Exam &amp; PDF Study Suite</p>
+                    </div>
+                </button>
+
+                <button type="button" data-action="toggle-lang" class="px-3.5 py-2 min-h-[44px] rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold transition flex items-center gap-1.5 shrink-0">
+                    <span>🌐</span>
+                    <span class="lang-toggle-text">हिन्दी में बदलें</span>
+                </button>
+            </div>
+
+            <!-- Desktop 7 Navigation Tabs (>=768px) -->
+            <nav class="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" aria-label="Main Navigation">
+                <button type="button" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+                    <span>🏠</span><span data-i18n="navDashboard">Dashboard</span>
+                </button>
+                <button type="button" data-tab="test" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>📝</span><span data-i18n="navTest">Mock Test</span>
+                </button>
+                <button type="button" data-tab="pdf" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>📄</span><span data-i18n="navPdf">Upload PDF</span>
+                </button>
+                <button type="button" data-tab="ai" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>✨</span><span data-i18n="navAi">AI Generator</span>
+                </button>
+                <button type="button" data-tab="bank" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>📚</span><span data-i18n="navBank">Question Bank</span>
+                    <span id="badge-bank" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">30</span>
+                </button>
+                <button type="button" data-tab="revision" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>🎯</span><span data-i18n="navRevision">Revision Bank</span>
+                    <span id="badge-revision" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-rose-700 hidden">0</span>
+                </button>
+                <button type="button" data-tab="settings" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+                    <span>⚙️</span><span data-i18n="navSettings">Settings</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Mobile Fixed Bottom Touch Navigation Bar (<768px, APK / Capacitor Ready) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] mobile-bottom-nav" aria-label="Mobile Navigation">
+        <div class="flex items-center justify-between gap-1 px-2 pt-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-tab="dashboard" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-indigo-600 bg-indigo-50 font-bold transition">
+                <span class="text-lg leading-none">🏠</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navDashboard">Dashboard</span>
+            </button>
+            <button type="button" data-tab="test" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
+                <span class="text-lg leading-none">📝</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navTest">Mock Test</span>
+            </button>
+            <button type="button" data-tab="pdf" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
+                <span class="text-lg leading-none">📄</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navPdf">Upload PDF</span>
+            </button>
+            <button type="button" data-tab="ai" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
+                <span class="text-lg leading-none">✨</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navAi">AI Generator</span>
+            </button>
+            <button type="button" data-tab="bank" class="mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
+                <span class="text-lg leading-none">📚</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navBank">Question Bank</span>
+                <span id="mob-badge-bank" class="absolute top-0.5 right-1 px-1 text-[9px] font-bold rounded-full bg-indigo-100 text-indigo-700">30</span>
+            </button>
+            <button type="button" data-tab="revision" class="mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
+                <span class="text-lg leading-none">🎯</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navRevision">Revision Bank</span>
+                <span id="mob-badge-revision" class="absolute top-0.5 right-1 px-1 text-[9px] font-bold rounded-full bg-rose-100 text-rose-700 hidden">0</span>
+            </button>
+            <button type="button" data-tab="settings" class="mob-nav-btn min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition">
+                <span class="text-lg leading-none">⚙️</span>
+                <span class="text-[10px] leading-tight truncate max-w-[64px]" data-i18n="navSettings">Settings</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content: 7 Static Tab Views -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="tab-view space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statTotal">Total Questions</p>
+                    <p id="stat-total" class="text-3xl font-extrabold text-slate-900 mt-1">30</p>
+                    <p id="stat-breakdown" class="text-xs text-indigo-600 font-semibold mt-1">30 Built-in • 0 PDF/AI</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statTests">Tests Completed</p>
+                    <p id="stat-tests" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                    <p class="text-xs text-slate-500 font-medium mt-1" data-i18n="statCbt">CBT Sessions</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statAvgAcc">Average Accuracy</p>
+                    <p id="stat-avg-acc" class="text-3xl font-extrabold text-emerald-600 mt-1">--</p>
+                    <p class="text-xs text-slate-500 font-medium mt-1" data-i18n="statAccHint">Across submitted tests</p>
+                </div>
+                <button type="button" data-tab="revision" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-left hover:border-rose-300 transition">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="statRevision">Revision Bank</p>
+                    <p id="stat-revision" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                    <p class="text-xs text-rose-600 font-semibold mt-1" data-i18n="statWeakHint">Weak questions &rarr;</p>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900" data-i18n="dashMockTitle">Quick Start CBT Mock Test</h2>
+                            <p class="text-sm text-slate-500" data-i18n="dashMockSub">Real ICAR T-3 / T-4 exam interface with live timer &amp; negative marking</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-tab="pdf" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                                📄 <span data-i18n="navPdf">Upload PDF</span>
+                            </button>
+                            <button type="button" data-tab="ai" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                                ✨ <span data-i18n="navAi">AI Generator</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="dash-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
+                            <select id="dash-subject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                        </div>
+                        <div>
+                            <label for="dash-source" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSource">Source</label>
+                            <select id="dash-source" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                <option value="all" data-i18n="srcAll">All Questions</option>
+                                <option value="builtin" data-i18n="srcBuiltin">Built-in Only</option>
+                                <option value="custom" data-i18n="srcCustom">Only PDF / Custom Questions</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="dash-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
+                            <select id="dash-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                <option value="10">10</option>
+                                <option value="20" selected>20</option>
+                                <option value="30">30</option>
+                                <option value="50">50</option>
+                                <option value="ALL" data-i18n="optAllAvail">All Available</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                        <p id="dash-avail-text" class="text-xs font-semibold text-slate-500"></p>
+                        <button type="button" data-action="dash-start" class="w-full sm:w-auto px-6 py-3.5 min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-200 transition">
+                            ▶ <span data-i18n="btnStartMock">Start Mock Test</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
+                    <h3 class="text-base font-bold text-slate-900 mb-3" data-i18n="recentTests">Recent Test History</h3>
+                    <div id="dash-history" class="space-y-2.5 flex-1 overflow-y-auto max-h-64 pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MOCK TEST (CBT) ==================== -->
+        <section id="view-test" class="tab-view hidden space-y-6">
+            <!-- Setup / Idle Screen -->
+            <div id="test-idle-view" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-2xl mx-auto space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="text-4xl">📝</div>
+                    <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="testSetupTitle">Configure CBT Mock Test</h2>
+                    <p class="text-sm text-slate-500" data-i18n="testSetupSub">Choose your subject, source, and question count to start a timed CBT session.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="setup-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
+                        <select id="setup-subject" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                    </div>
+                    <div>
+                        <label for="setup-source" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSource">Source</label>
+                        <select id="setup-source" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            <option value="all" data-i18n="srcAll">All Questions</option>
+                            <option value="builtin" data-i18n="srcBuiltin">Built-in Only</option>
+                            <option value="custom" data-i18n="srcCustom">Only PDF / Custom Questions</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="setup-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
+                        <select id="setup-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="ALL" data-i18n="optAllAvail">All Available</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs font-semibold text-slate-700">
+                    <div class="flex items-center gap-2"><span>⏱️</span><span id="setup-timer-info">60 sec per question</span></div>
+                    <div class="flex items-center gap-2"><span>⚖️</span><span id="setup-neg-info">Marking: +1 / -0.25</span></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p id="setup-avail-text" class="text-xs font-semibold text-slate-500"></p>
+                    <button type="button" data-action="setup-start" class="w-full sm:w-auto px-7 py-3.5 min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-200 transition">
+                        ▶ <span data-i18n="btnStartExam">Start Exam</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active CBT Exam -->
+            <div id="test-active-view" class="hidden space-y-4">
+                <div class="bg-slate-900 text-white rounded-2xl px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-md sticky top-2 z-20">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 text-xs font-bold shrink-0">CBT LIVE</span>
+                        <h2 id="cbt-title" class="text-sm sm:text-base font-bold truncate">ICAR Mock Test</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="cbt-open-palette" class="lg:hidden px-3 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                            🔢 <span data-i18n="paletteTitle">Palette</span>
+                        </button>
+                        <button type="button" data-action="toggle-lang" class="px-3 py-2 min-h-[40px] rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-indigo-300 transition">
+                            🌐 <span class="lang-toggle-text">हिन्दी में बदलें</span>
+                        </button>
+                        <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+                            <span>⏱️</span>
+                            <span id="cbt-timer" class="font-mono font-bold text-base text-amber-300">20:00</span>
+                        </div>
+                        <button type="button" data-action="cbt-cancel" class="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/60 text-rose-300 hover:text-rose-200 text-xs sm:text-sm font-bold transition" data-i18n="btnCancelExam">Cancel Exam</button>
+                        <button type="button" data-action="cbt-submit" class="px-4 py-2 min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition" data-i18n="btnSubmitTest">Submit Test</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start">
+                    <!-- Main Question Panel -->
+                    <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[420px]">
+                        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span id="cbt-q-num" class="text-base font-extrabold text-slate-900"></span>
+                                <span id="cbt-q-subj" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700"></span>
+                            </div>
+                            <span id="cbt-marking-badge" class="text-xs font-semibold text-slate-500">+1 / -0.25</span>
+                        </div>
+
+                        <div class="p-5 sm:p-6 flex-1">
+                            <p id="cbt-q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6"></p>
+                            <div id="cbt-options" class="space-y-3"></div>
+                        </div>
+
+                        <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-100 rounded-b-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-action="cbt-prev" id="cbt-prev-btn" class="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold disabled:opacity-40 transition" data-i18n="btnPrev">← Previous</button>
+                                <button type="button" data-action="cbt-clear" class="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition" data-i18n="btnClear">Clear Response</button>
+                                <button type="button" data-action="cbt-mark" class="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-700 text-xs sm:text-sm font-bold transition" data-i18n="btnMark">Mark for Review &amp; Next</button>
+                            </div>
+                            <button type="button" data-action="cbt-next" class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition" data-i18n="btnSaveNext">Save &amp; Next →</button>
+                        </div>
+                    </div>
+
+                    <!-- Question Palette Sidebar (Desktop) & Drawer Modal (Mobile) -->
+                    <div id="cbt-palette-drawer" class="hidden lg:block fixed inset-0 z-50 lg:static lg:z-auto bg-slate-900/60 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none p-4 lg:p-0 flex items-end sm:items-center justify-center">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl lg:shadow-sm p-5 space-y-4 w-full max-w-md lg:max-w-none max-h-[80vh] overflow-y-auto">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-slate-900" data-i18n="paletteTitle">Question Palette</h3>
+                                <button type="button" data-action="cbt-close-palette" class="lg:hidden px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">✕</button>
+                            </div>
+                            <div id="cbt-palette" class="grid grid-cols-5 gap-2"></div>
+                            <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] font-semibold text-slate-600">
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 shrink-0"></span><span data-i18n="legAns">Answered</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 shrink-0"></span><span data-i18n="legNotAns">Not Answered</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600 shrink-0"></span><span data-i18n="legMarked">Marked</span></div>
+                                <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600 ring-2 ring-emerald-400 shrink-0"></span><span data-i18n="legAnsMarked">Ans &amp; Marked</span></div>
+                                <div class="flex items-center gap-1.5 col-span-2"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 shrink-0"></span><span data-i18n="legNotVis">Not Visited</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results & Analysis Screen -->
+            <div id="test-results-view" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                        <div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" data-i18n="resDone">Test Completed</span>
+                            <h2 id="res-title" class="text-2xl font-extrabold text-slate-900 mt-2"></h2>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-tab="revision" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition" data-i18n="navRevision">Revision Bank</button>
+                            <button type="button" data-action="res-again" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition" data-i18n="btnAnotherTest">Take Another Test</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                        <div class="bg-indigo-50 rounded-xl p-4 text-center border border-indigo-100">
+                            <p class="text-xs font-bold uppercase text-indigo-600" data-i18n="resScore">Score</p>
+                            <p id="res-score" class="text-2xl font-extrabold text-indigo-900 mt-1">0</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-4 text-center border border-slate-200">
+                            <p class="text-xs font-bold uppercase text-slate-500" data-i18n="resAcc">Accuracy</p>
+                            <p id="res-acc" class="text-2xl font-extrabold text-slate-900 mt-1">0%</p>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100">
+                            <p class="text-xs font-bold uppercase text-emerald-700" data-i18n="resCorrect">Correct</p>
+                            <p id="res-correct" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+                        </div>
+                        <div class="bg-rose-50 rounded-xl p-4 text-center border border-rose-100">
+                            <p class="text-xs font-bold uppercase text-rose-700" data-i18n="resWrong">Wrong</p>
+                            <p id="res-wrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-4 text-center border border-slate-200 col-span-2 sm:col-span-1">
+                            <p class="text-xs font-bold uppercase text-slate-500" data-i18n="resSkipped">Skipped</p>
+                            <p id="res-skipped" class="text-2xl font-extrabold text-slate-700 mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Subject-wise Breakdown Table -->
+                    <div class="pt-2 overflow-x-auto">
+                        <h3 class="text-sm font-bold text-slate-700 mb-2.5" data-i18n="resSubjBreakdown">Subject-wise Performance</h3>
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                                    <th class="p-2.5 rounded-l-lg" data-i18n="lblSubject">Subject</th>
+                                    <th class="p-2.5 text-center" data-i18n="resCorrect">Correct</th>
+                                    <th class="p-2.5 text-center" data-i18n="resWrong">Wrong</th>
+                                    <th class="p-2.5 text-center" data-i18n="resSkipped">Skipped</th>
+                                    <th class="p-2.5 text-right rounded-r-lg" data-i18n="resAcc">Accuracy</th>
+                                </tr>
+                            </thead>
+                            <tbody id="res-subj-table" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4" data-i18n="resReview">Full Question-by-Question Review</h3>
+                    <div id="res-review-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: UPLOAD PDF (STATIC NATIVE FILE PICKER) ==================== -->
+        <section id="view-pdf" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900" data-i18n="pdfTitle">Upload PDF &amp; Auto-Save Questions</h2>
+                    <p class="text-sm text-slate-500" data-i18n="pdfSub">Upload ICAR PYQ papers, MCQ PDFs, or study notes. Extracted questions are immediately saved to your local Question Bank.</p>
+                </div>
+
+                <!-- STATIC DROPZONE + NATIVE FILE INPUT OVERLAY + NATIVE LABEL BUTTON -->
+                <div class="space-y-3">
+                    <div id="pdfDropzone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/80 hover:bg-indigo-50/30 rounded-2xl p-8 text-center transition">
+                        <input
+                            type="file"
+                            id="pdfFileInput"
+                            accept=".pdf,application/pdf"
+                            style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 20;"
+                            aria-label="Choose PDF File"
+                        >
+                        <div class="pointer-events-none select-none space-y-2">
+                            <div class="text-4xl">📄</div>
+                            <p class="text-base font-bold text-slate-800" data-i18n="pdfDropTitle">Click anywhere here or drag &amp; drop your PDF</p>
+                            <p class="text-xs text-slate-500" data-i18n="pdfDropSub">Supports text-based &amp; scanned ICAR PYQ papers or study notes (.pdf)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <label for="pdfFileInput" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm cursor-pointer transition select-none">
+                            <span>📂</span>
+                            <span data-i18n="pdfPickBtn">Choose PDF File / PDF फ़ाइल चुनें</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Config Box (shown after PDF loads) -->
+                <div id="pdf-config" class="hidden bg-indigo-50/50 border border-indigo-200 rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-indigo-100">
+                        <div class="min-w-0">
+                            <p id="pdf-name" class="text-sm font-bold text-slate-900 truncate"></p>
+                            <p id="pdf-meta" class="text-xs text-slate-600 font-medium"></p>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <label for="pdfFileInput" class="text-xs font-bold text-indigo-700 hover:underline cursor-pointer" data-i18n="pdfChooseDiff">Choose Different PDF</label>
+                            <button type="button" data-action="pdf-clear-file" class="text-xs font-bold text-rose-600 hover:underline" data-i18n="pdfRemoveFile">Remove PDF</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="pdf-from" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" data-i18n="pdfFrom">From Page</label>
+                            <input type="number" id="pdf-from" value="1" min="1" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="pdf-to" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" data-i18n="pdfTo">To Page</label>
+                            <input type="number" id="pdf-to" value="1" min="1" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="pdf-mode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" data-i18n="pdfMode">Extraction Mode</label>
+                            <select id="pdf-mode" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="mcq" data-i18n="pdfModeMcq">Extract Existing MCQs from PDF</option>
+                                <option value="notes" data-i18n="pdfModeNotes">Generate MCQs from Study Notes PDF</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pdf-subject" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" data-i18n="pdfSubjTag">Subject Tag</label>
+                            <select id="pdf-subject" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" data-action="pdf-extract" id="pdf-extract-btn" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition disabled:opacity-50">
+                            ⚡ <span data-i18n="btnExtractPdf">Extract &amp; Save Questions</span>
+                        </button>
+                        <button type="button" data-action="pdf-stop" id="pdf-stop-btn" class="hidden px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-200 transition">
+                            ⏹ <span data-i18n="btnStopPdf">Stop &amp; Keep Extracted</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Progress Bar & Log -->
+                <div id="pdf-progress" class="hidden bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                        <span id="pdf-prog-label">Reading PDF...</span>
+                        <span id="pdf-prog-pct" class="text-indigo-300">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+                        <div id="pdf-prog-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="pdf-prog-count" class="text-xs text-emerald-300 font-semibold"></p>
+                    <div id="pdf-live-log" class="bg-slate-950/70 border border-slate-700 rounded-xl p-3 max-h-40 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1"></div>
+                </div>
+            </div>
+
+            <!-- Auto-Saved PDF Result Banner & Live List -->
+            <div id="pdf-result-box" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h3 id="pdf-result-banner" class="text-base font-extrabold text-emerald-900"></h3>
+                        <p class="text-xs text-emerald-700 font-medium mt-0.5" data-i18n="pdfSavedNote">Automatically stored in your browser's local storage. You can remove any question below.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button type="button" data-action="pdf-test-now" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnTestPdfNow">Test These PDF Questions Now</button>
+                        <button type="button" data-tab="bank" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnOpenBank">Open Question Bank</button>
+                        <button type="button" data-action="export-json" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs transition" data-i18n="btnExport">Export JSON</button>
+                    </div>
+                </div>
+                <div id="pdf-result-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: AI GENERATOR ==================== -->
+        <section id="view-ai" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="aiTitle">AI Question Generator (Bilingual)</h2>
+                        <p class="text-sm text-slate-500" data-i18n="aiSub">Generate fresh ICAR T-3/T-4 MCQs in both English &amp; Hindi — auto-saved locally.</p>
+                    </div>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+                        <button type="button" data-action="ai-mode-topic" id="ai-mode-topic" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition" data-i18n="aiByTopic">By Topic</button>
+                        <button type="button" data-action="ai-mode-notes" id="ai-mode-notes" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition" data-i18n="aiByNotes">From Notes / PYQ Text</button>
+                    </div>
+                </div>
+
+                <!-- Topic Panel -->
+                <div id="ai-topic-panel" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ai-topic-subj" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
+                            <select id="ai-topic-subj" class="subj-only w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                        </div>
+                        <div>
+                            <label for="ai-topic-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
+                            <select id="ai-topic-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                                <option value="25">25</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ai-topic-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="aiTopicLbl">Topic</label>
+                        <input type="text" id="ai-topic-input" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- Notes Panel -->
+                <div id="ai-notes-panel" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ai-notes-subj" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblSubject">Subject</label>
+                            <select id="ai-notes-subj" class="subj-only w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                        </div>
+                        <div>
+                            <label for="ai-notes-count" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblCount">Question Count</label>
+                            <select id="ai-notes-count" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                                <option value="25">25</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ai-notes-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="aiNotesLbl">Paste Notes or PYQ Text</label>
+                        <textarea id="ai-notes-input" rows="6" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4">
+                    <button type="button" data-action="ai-generate" id="ai-generate-btn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition disabled:opacity-50">
+                        ✨ <span data-i18n="btnGenAi">Generate &amp; Save Bilingual MCQs</span>
+                    </button>
+                    <span id="ai-status" class="text-sm text-slate-500 font-medium hidden"></span>
+                </div>
+            </div>
+
+            <!-- Auto-Saved AI Result Banner & List -->
+            <div id="ai-result-box" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 id="ai-result-banner" class="text-base font-extrabold text-emerald-900"></h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="ai-test-now" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnTestGenNow">Test Generated Questions Now</button>
+                        <button type="button" data-tab="bank" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnOpenBank">Open Question Bank</button>
+                    </div>
+                </div>
+                <div id="ai-result-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: QUESTION BANK ==================== -->
+        <section id="view-bank" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="bankTitle">Local Question Bank</h2>
+                        <p class="text-sm text-slate-500" data-i18n="bankSub">Search, filter by subject or source, export or import JSON backups.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="export-json" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition" data-i18n="btnExport">Export JSON</button>
+                        <label for="bankImportInput" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer inline-flex items-center">
+                            <span data-i18n="btnImport">Import JSON</span>
+                        </label>
+                        <input type="file" id="bankImportInput" accept=".json,application/json" class="hidden">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input type="text" id="bank-search" class="sm:col-span-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                    <select id="bank-filter-subj" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"></select>
+                    <select id="bank-filter-src" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        <option value="all" data-i18n="srcAllSources">All Sources</option>
+                        <option value="builtin" data-i18n="srcBuiltin">Built-in Only</option>
+                        <option value="pdf" data-i18n="srcPdf">PDF Uploaded</option>
+                        <option value="ai" data-i18n="srcAi">AI Generated</option>
+                    </select>
+                </div>
+
+                <p id="bank-count" class="text-xs font-semibold text-slate-500"></p>
+                <div id="bank-list" class="space-y-3 max-h-[650px] overflow-y-auto pr-1"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: REVISION BANK ==================== -->
+        <section id="view-revision" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" data-i18n="revTitle">Weak Area Revision Bank</h2>
+                        <p class="text-sm text-slate-500" data-i18n="revSub">Questions answered incorrectly in submitted mock tests are automatically saved here.</p>
+                    </div>
+                    <button type="button" data-action="rev-start" id="rev-start-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-100 transition disabled:opacity-50" data-i18n="btnStartRev">Start Revision Test</button>
+                </div>
+                <div id="rev-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 7: SETTINGS ==================== -->
+        <section id="view-settings" class="tab-view hidden space-y-6 max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h2 class="text-xl font-bold text-slate-900" data-i18n="setTitle">Settings</h2>
+                    <p class="text-sm text-slate-500" data-i18n="setSub">Manage language, exam preferences, and local storage.</p>
+                </div>
+
+                <!-- Language Preference -->
+                <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900" data-i18n="setLangTitle">App &amp; Exam Language / भाषा चुनें</h3>
+                        <p class="text-xs text-slate-600 mt-0.5" data-i18n="setLangSub">Instantly switches UI, questions, options, and explanations.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" data-action="set-lang-en" id="set-lang-en" class="p-4 rounded-xl border-2 text-left transition flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-sm">English</p>
+                                <p class="text-xs opacity-75">Default Medium</p>
+                            </div>
+                            <span id="chk-en" class="font-bold">✓</span>
+                        </button>
+                        <button type="button" data-action="set-lang-hi" id="set-lang-hi" class="p-4 rounded-xl border-2 text-left transition flex items-center justify-between">
+                            <div>
+                                <p class="font-bold text-sm">हिन्दी (Hindi)</p>
+                                <p class="text-xs opacity-75">हिन्दी माध्यम</p>
+                            </div>
+                            <span id="chk-hi" class="font-bold">✓</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gemini API Key (Mobile / APK Setup) -->
+                <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900" data-i18n="setApiTitle">Gemini API Key (Mobile / APK Setup)</h3>
+                            <p class="text-xs text-slate-600 mt-0.5" data-i18n="setApiSub">Required for AI Generator &amp; PDF AI Extraction in standalone Android APK / PWA. Get a free key at aistudio.google.com</p>
+                        </div>
+                        <span id="api-key-status" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Using Default / Offline Mode</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input type="password" id="geminiApiKeyInput" autocomplete="off" placeholder="AIzaSy..." class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 min-h-[44px] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" data-action="api-toggle-vis" id="api-toggle-vis" class="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0 transition" data-i18n="btnShow">Show</button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="api-save" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition" data-i18n="btnSaveKey">Save Key</button>
+                        <button type="button" data-action="api-test" id="api-test-btn" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition disabled:opacity-50" data-i18n="btnTestKey">Test Key</button>
+                        <button type="button" data-action="api-clear" class="flex-1 sm:flex-none px-4 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition" data-i18n="btnClearKey">Clear Key</button>
+                    </div>
+                </div>
+
+                <!-- Exam Preferences -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900" data-i18n="setTimeTitle">Time per Question</h3>
+                            <p class="text-xs text-slate-500" data-i18n="setTimeSub">Duration allocated per question in CBT Mock Tests.</p>
+                        </div>
+                        <select id="set-time-per-q" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="30">30 sec</option>
+                            <option value="45">45 sec</option>
+                            <option value="60" selected>60 sec</option>
+                            <option value="90">90 sec</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900" data-i18n="setNegTitle">Negative Marking</h3>
+                            <p class="text-xs text-slate-500" data-i18n="setNegSub">Marks deducted for each wrong answer in CBT Mock Tests.</p>
+                        </div>
+                        <select id="set-neg-mark" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="0">0 (Off)</option>
+                            <option value="0.25" selected>-0.25</option>
+                            <option value="0.33">-0.33</option>
+                        </select>
+                    </div>
+
+                    <!-- Storage Info -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900" data-i18n="setStorageTitle">Local Storage Info</h3>
+                            <p class="text-xs text-slate-500" data-i18n="setStorageSub">All questions and test history stay safely on your device.</p>
+                        </div>
+                        <span id="set-engine-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">localStorage Active</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <p class="text-[11px] font-bold uppercase text-slate-500">Total</p>
+                            <p id="set-total" class="text-lg font-extrabold text-slate-900">30</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <p class="text-[11px] font-bold uppercase text-slate-500">Built-in</p>
+                            <p id="set-builtin" class="text-lg font-extrabold text-indigo-600">30</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <p class="text-[11px] font-bold uppercase text-slate-500">PDF / AI</p>
+                            <p id="set-custom" class="text-lg font-extrabold text-emerald-600">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="pt-2 border-t border-slate-200 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-rose-600" data-i18n="setDanger">Danger Zone</p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" data-action="set-clear-custom" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm transition" data-i18n="btnClearCustom">Clear Custom / PDF Questions</button>
+                            <button type="button" data-action="set-reset-history" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm transition" data-i18n="btnResetHistory">Reset Test History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        'use strict';
+
+        // =====================================================================
+        // 1. CONSTANTS, SUBJECTS & BILINGUAL UI DICTIONARY
+        // =====================================================================
+        const KEYS = {
+            QUESTIONS: 'icar_v7_questions',
+            REVISION: 'icar_v7_revision',
+            LANG: 'icar_v7_lang',
+            HISTORY: 'icar_v7_history',
+            NEG_MARK: 'icar_v7_negmark',
+            TIME_PER_Q: 'icar_v7_timeperq',
+            API_KEY: 'icar_v7_api_key'
+        };
+
+        const SUBJECTS = [
+            { id: 'General Knowledge', en: 'General Knowledge', hi: 'सामान्य ज्ञान (GK)' },
+            { id: 'Mathematics', en: 'Mathematics', hi: 'गणित (Mathematics)' },
+            { id: 'General Science', en: 'General Science', hi: 'सामान्य विज्ञान (General Science)' },
+            { id: 'Social Science', en: 'Social Science', hi: 'सामाजिक विज्ञान (Social Science)' },
+            { id: 'IT / Computer Science', en: 'IT / Computer Science', hi: 'कंप्यूटर एवं आईटी (IT)' }
+        ];
+
+        const I18N = {
+            en: {
+                appTitle: 'ICAR T-3 / T-4 Prep Master',
+                appSubtitle: 'Bilingual CBT Exam & PDF Study Suite',
+                toggleLang: 'हिन्दी में बदलें',
+                navDashboard: 'Dashboard', navTest: 'Mock Test', navPdf: 'Upload PDF',
+                navAi: 'AI Generator', navBank: 'Question Bank', navRevision: 'Revision Bank', navSettings: 'Settings',
+                statTotal: 'Total Questions', statTests: 'Tests Completed', statCbt: 'CBT Sessions',
+                statAvgAcc: 'Average Accuracy', statAccHint: 'Across submitted tests',
+                statRevision: 'Revision Bank', statWeakHint: 'Weak questions →',
+                dashMockTitle: 'Quick Start CBT Mock Test',
+                dashMockSub: 'Real ICAR T-3 / T-4 exam interface with live timer & negative marking',
+                lblSubject: 'Subject', lblSource: 'Source', lblCount: 'Question Count',
+                allSubjects: 'All Subjects', autoDetect: 'Auto-Detect',
+                srcAll: 'All Questions', srcBuiltin: 'Built-in Only', srcCustom: 'Only PDF / Custom Questions',
+                srcAllSources: 'All Sources', srcPdf: 'PDF Uploaded', srcAi: 'AI Generated',
+                optAllAvail: 'All Available', btnStartMock: 'Start Mock Test', recentTests: 'Recent Test History',
+                noHistory: 'No tests completed yet. Start your first mock test!',
+                testSetupTitle: 'Configure CBT Mock Test',
+                testSetupSub: 'Choose your subject, source, and question count to start a timed CBT session.',
+                btnStartExam: 'Start Exam', btnCancelExam: 'Cancel Exam', btnSubmitTest: 'Submit Test',
+                btnPrev: '← Previous', btnClear: 'Clear Response', btnMark: 'Mark for Review & Next', btnSaveNext: 'Save & Next →',
+                paletteTitle: 'Question Palette', legAns: 'Answered', legNotAns: 'Not Answered',
+                legMarked: 'Marked', legAnsMarked: 'Ans & Marked', legNotVis: 'Not Visited',
+                resDone: 'Test Completed', btnAnotherTest: 'Take Another Test',
+                resScore: 'Score', resAcc: 'Accuracy', resCorrect: 'Correct', resWrong: 'Wrong', resSkipped: 'Skipped',
+                resSubjBreakdown: 'Subject-wise Performance', resReview: 'Full Question-by-Question Review', expLabel: 'Explanation:',
+                pdfTitle: 'Upload PDF & Auto-Save Questions',
+                pdfSub: 'Upload ICAR PYQ papers, MCQ PDFs, or study notes. Extracted questions are immediately saved to your local Question Bank.',
+                pdfDropTitle: 'Click anywhere here or drag & drop your PDF',
+                pdfDropSub: 'Supports text-based & scanned ICAR PYQ papers or study notes (.pdf)',
+                pdfPickBtn: 'Choose PDF File / PDF फ़ाइल चुनें', pdfChooseDiff: 'Choose Different PDF', pdfRemoveFile: 'Remove PDF',
+                pdfFrom: 'From Page', pdfTo: 'To Page', pdfMode: 'Extraction Mode',
+                pdfModeMcq: 'Extract Existing MCQs from PDF', pdfModeNotes: 'Generate MCQs from Study Notes PDF',
+                pdfSubjTag: 'Subject Tag', btnExtractPdf: 'Extract & Save Questions', btnStopPdf: 'Stop & Keep Extracted',
+                pdfSavedNote: 'Automatically stored in your browser\'s local storage. You can remove any question below.',
+                btnTestPdfNow: 'Test These PDF Questions Now', btnOpenBank: 'Open Question Bank', btnExport: 'Export JSON',
+                aiTitle: 'AI Question Generator (Bilingual)',
+                aiSub: 'Generate fresh ICAR T-3/T-4 MCQs in both English & Hindi — auto-saved locally.',
+                aiByTopic: 'By Topic', aiByNotes: 'From Notes / PYQ Text', aiTopicLbl: 'Topic', aiNotesLbl: 'Paste Notes or PYQ Text',
+                topicPlaceholder: 'e.g., ICAR History, Indian Agriculture, SQL Joins, Trigonometry...',
+                notesPlaceholder: 'Paste your ICAR study notes or PYQ text here...',
+                btnGenAi: 'Generate & Save Bilingual MCQs', btnTestGenNow: 'Test Generated Questions Now',
+                bankTitle: 'Local Question Bank', bankSub: 'Search, filter by subject or source, export or import JSON backups.',
+                btnImport: 'Import JSON', searchPlaceholder: 'Search in English or Hindi...',
+                noBankMatch: 'No matching questions found.',
+                revTitle: 'Weak Area Revision Bank', revSub: 'Questions answered incorrectly in submitted mock tests are automatically saved here.',
+                btnStartRev: 'Start Revision Test', revEmpty: 'No weak questions yet! Wrong answers from submitted tests will appear here.',
+                btnMastered: '✓ Mark Mastered (Remove)',
+                setTitle: 'Settings', setSub: 'Manage language, exam preferences, and local storage.',
+                setLangTitle: 'App & Exam Language / भाषा चुनें',
+                setLangSub: 'Instantly switches UI, questions, options, and explanations.',
+                setApiTitle: 'Gemini API Key (Mobile / APK Setup)',
+                setApiSub: 'Required for AI Generator & PDF AI Extraction in standalone Android APK / PWA. Get a free key at aistudio.google.com',
+                btnShow: 'Show', btnHide: 'Hide', btnSaveKey: 'Save Key', btnTestKey: 'Test Key', btnClearKey: 'Clear Key',
+                apiStatusActive: 'Custom API Key Active', apiStatusDefault: 'Using Default / Offline Mode',
+                setTimeTitle: 'Time per Question', setTimeSub: 'Duration allocated per question in CBT Mock Tests.',
+                setNegTitle: 'Negative Marking', setNegSub: 'Marks deducted for each wrong answer in CBT Mock Tests.',
+                setStorageTitle: 'Local Storage Info', setStorageSub: 'All questions and test history stay safely on your device.',
+                setDanger: 'Danger Zone', btnClearCustom: 'Clear Custom / PDF Questions', btnResetHistory: 'Reset Test History',
+                badgeSaved: 'Saved Locally', btnRemove: 'Remove'
+            },
+            hi: {
+                appTitle: 'ICAR T-3 / T-4 प्रेप मास्टर',
+                appSubtitle: 'द्विभाषी CBT परीक्षा एवं PDF स्टडी सूट',
+                toggleLang: 'Switch to English',
+                navDashboard: 'डैशबोर्ड', navTest: 'मॉक टेस्ट', navPdf: 'PDF अपलोड',
+                navAi: 'AI जनरेटर', navBank: 'प्रश्न बैंक', navRevision: 'रिवीजन बैंक', navSettings: 'सेटिंग्स',
+                statTotal: 'कुल प्रश्न', statTests: 'पूर्ण टेस्ट', statCbt: 'CBT सत्र',
+                statAvgAcc: 'औसत सटीकता', statAccHint: 'सबमिट किए गए टेस्ट में',
+                statRevision: 'रिवीजन बैंक', statWeakHint: 'कमज़ोर प्रश्न →',
+                dashMockTitle: 'त्वरित CBT मॉक टेस्ट',
+                dashMockSub: 'असली ICAR T-3 / T-4 परीक्षा इंटरफ़ेस (टाइमर व निगेटिव मार्किंग सहित)',
+                lblSubject: 'विषय (Subject)', lblSource: 'स्रोत (Source)', lblCount: 'प्रश्नों की संख्या',
+                allSubjects: 'सभी विषय', autoDetect: 'अपने आप पहचानें (Auto)',
+                srcAll: 'सभी प्रश्न', srcBuiltin: 'केवल बिल्ट-इन', srcCustom: 'केवल PDF / कस्टम प्रश्न',
+                srcAllSources: 'सभी स्रोत', srcPdf: 'PDF अपलोडेड', srcAi: 'AI जनरेटेड',
+                optAllAvail: 'सभी उपलब्ध', btnStartMock: 'मॉक टेस्ट शुरू करें', recentTests: 'हाल के टेस्ट का इतिहास',
+                noHistory: 'अभी तक कोई टेस्ट नहीं दिया गया है। अपना पहला मॉक टेस्ट शुरू करें!',
+                testSetupTitle: 'CBT मॉक टेस्ट सेटअप',
+                testSetupSub: 'समयबद्ध CBT सत्र शुरू करने के लिए विषय, स्रोत और प्रश्नों की संख्या चुनें।',
+                btnStartExam: 'परीक्षा शुरू करें', btnCancelExam: 'परीक्षा रद्द करें', btnSubmitTest: 'टेस्ट सबमिट करें',
+                btnPrev: '← पिछला', btnClear: 'उत्तर हटाएं', btnMark: 'रिव्यू मार्क व अगला', btnSaveNext: 'सेव और अगला →',
+                paletteTitle: 'प्रश्न पैलेट', legAns: 'उत्तर दिया', legNotAns: 'उत्तर नहीं दिया',
+                legMarked: 'रिव्यू मार्क', legAnsMarked: 'उत्तर व मार्क', legNotVis: 'देखा नहीं गया',
+                resDone: 'टेस्ट पूर्ण हुआ', btnAnotherTest: 'नया टेस्ट दें',
+                resScore: 'स्कोर', resAcc: 'सटीकता', resCorrect: 'सही', resWrong: 'गलत', resSkipped: 'छोड़े गए',
+                resSubjBreakdown: 'विषयवार प्रदर्शन', resReview: 'पूर्ण प्रश्नवार समीक्षा', expLabel: 'व्याख्या:',
+                pdfTitle: 'PDF अपलोड करें और प्रश्न ऑटो-सेव करें',
+                pdfSub: 'ICAR PYQ पेपर, MCQ PDF या नोट्स अपलोड करें। निकाले गए प्रश्न तुरंत लोकल प्रश्न बैंक में सेव हो जाएंगे।',
+                pdfDropTitle: 'यहाँ क्लिक करें या अपनी PDF फ़ाइल ड्रैग-ड्रॉप करें',
+                pdfDropSub: 'टेक्स्ट और स्कैन की गई दोनों PDF (.pdf) सपोर्टेड हैं',
+                pdfPickBtn: 'PDF फ़ाइल चुनें / Choose PDF File', pdfChooseDiff: 'दूसरी PDF चुनें', pdfRemoveFile: 'PDF हटाएं',
+                pdfFrom: 'पेज से', pdfTo: 'पेज तक', pdfMode: 'एक्सट्रैक्शन मोड',
+                pdfModeMcq: 'PDF से मौजूदा MCQ निकालें', pdfModeNotes: 'स्टडी नोट्स PDF से नए MCQ बनाएं',
+                pdfSubjTag: 'विषय टैग', btnExtractPdf: 'प्रश्न निकालें और सेव करें', btnStopPdf: 'रोकें और निकाले गए सेव रखें',
+                pdfSavedNote: 'सभी प्रश्न आपके ब्राउज़र के लोकल स्टोरेज में अपने आप सेव हो गए हैं। आप नीचे से किसी भी प्रश्न को हटा सकते हैं।',
+                btnTestPdfNow: 'इन PDF प्रश्नों का टेस्ट दें', btnOpenBank: 'प्रश्न बैंक खोलें', btnExport: 'JSON एक्सपोर्ट',
+                aiTitle: 'AI प्रश्न जनरेटर (द्विभाषी)',
+                aiSub: 'हिन्दी और अंग्रेज़ी दोनों में नए ICAR T-3/T-4 MCQ बनाएं — तुरंत लोकल सेव।',
+                aiByTopic: 'टॉपिक से', aiByNotes: 'नोट्स / PYQ टेक्स्ट से', aiTopicLbl: 'टॉपिक', aiNotesLbl: 'नोट्स या PYQ टेक्स्ट पेस्ट करें',
+                topicPlaceholder: 'जैसे: ICAR का इतिहास, भारतीय कृषि, SQL, त्रिकोणमिति...',
+                notesPlaceholder: 'अपने ICAR नोट्स या PYQ टेक्स्ट यहाँ पेस्ट करें...',
+                btnGenAi: 'द्विभाषी MCQ बनाएं और सेव करें', btnTestGenNow: 'बनाए गए प्रश्नों का टेस्ट दें',
+                bankTitle: 'लोकल प्रश्न बैंक', bankSub: 'हिन्दी या अंग्रेज़ी में खोजें, विषय/स्रोत से फ़िल्टर करें, या JSON बैकअप लें।',
+                btnImport: 'JSON इम्पोर्ट', searchPlaceholder: 'हिन्दी या अंग्रेज़ी में खोजें...',
+                noBankMatch: 'कोई मिलता-जुलता प्रश्न नहीं मिला।',
+                revTitle: 'कमज़ोर क्षेत्र रिवीजन बैंक', revSub: 'मॉक टेस्ट में गलत हुए प्रश्न अपने आप यहाँ सेव हो जाते हैं।',
+                btnStartRev: 'रिवीजन टेस्ट शुरू करें', revEmpty: 'अभी कोई कमज़ोर प्रश्न नहीं है! टेस्ट में गलत हुए प्रश्न यहाँ दिखेंगे।',
+                btnMastered: '✓ तैयार हो गया (हटाएं)',
+                setTitle: 'सेटिंग्स (Settings)', setSub: 'भाषा, परीक्षा विकल्प और लोकल स्टोरेज स्थिति।',
+                setLangTitle: 'ऐप और परीक्षा की भाषा चुनें',
+                setLangSub: 'तुरंत पूरा इंटरफ़ेस, प्रश्न, विकल्प और व्याख्या बदल जाती है।',
+                setApiTitle: 'Gemini API Key (मोबाइल / APK सेटअप)',
+                setApiSub: 'Android APK या PWA में AI जनरेटर और PDF AI एक्सट्रैक्शन के लिए ज़रूरी। मुफ़्त key aistudio.google.com से प्राप्त करें।',
+                btnShow: 'दिखाएं', btnHide: 'छिपाएं', btnSaveKey: 'Key सेव करें', btnTestKey: 'Key टेस्ट करें', btnClearKey: 'Key हटाएं',
+                apiStatusActive: 'कस्टम API Key सक्रिय', apiStatusDefault: 'डिफ़ॉल्ट / ऑफ़लाइन मोड',
+                setTimeTitle: 'प्रति प्रश्न समय', setTimeSub: 'CBT मॉक टेस्ट में प्रत्येक प्रश्न के लिए निर्धारित समय।',
+                setNegTitle: 'निगेटिव मार्किंग', setNegSub: 'CBT मॉक टेस्ट में हर गलत उत्तर पर कटने वाले अंक।',
+                setStorageTitle: 'लोकल स्टोरेज जानकारी', setStorageSub: 'सभी प्रश्न और टेस्ट इतिहास आपके डिवाइस पर सुरक्षित रहते हैं।',
+                setDanger: 'डेंजर ज़ोन', btnClearCustom: 'कस्टम / PDF प्रश्न हटाएं', btnResetHistory: 'टेस्ट इतिहास रीसेट करें',
+                badgeSaved: 'लोकल सेव्ड', btnRemove: 'हटाएं'
+            }
+        };
+
+        // =====================================================================
+        // 2. 30 PRE-LOADED BILINGUAL ICAR T-3 / T-4 MCQs (6 PER SUBJECT)
+        // =====================================================================
+        const BUILTIN_QUESTIONS = [
+            // General Knowledge (6)
+            { id: 'gk1', subject: 'General Knowledge', source: 'builtin', ans: 0, createdAt: 1700000001, en: { q: 'When was the Indian Council of Agricultural Research (ICAR) established?', options: ['16 July 1929', '15 August 1947', '1 April 1935', '26 January 1950'], exp: 'ICAR was established on 16 July 1929 as a registered society.' }, hi: { q: 'भारतीय कृषि अनुसंधान परिषद (ICAR) की स्थापना कब हुई थी?', options: ['16 जुलाई 1929', '15 अगस्त 1947', '1 अप्रैल 1935', '26 जनवरी 1950'], exp: 'ICAR की स्थापना 16 जुलाई 1929 को हुई थी।' } },
+            { id: 'gk2', subject: 'General Knowledge', source: 'builtin', ans: 1, createdAt: 1700000002, en: { q: 'Who is known as the Father of the Green Revolution in India?', options: ['Dr. Verghese Kurien', 'Dr. M. S. Swaminathan', 'Dr. Norman Borlaug', 'Dr. B. P. Pal'], exp: 'Dr. M. S. Swaminathan led the Green Revolution in India.' }, hi: { q: 'भारत में हरित क्रांति के जनक किसे कहा जाता है?', options: ['डॉ. वर्गीज कुरियन', 'डॉ. एम. एस. स्वामीनाथन', 'डॉ. नॉर्मन बोरलॉग', 'डॉ. बी. पी. पाल'], exp: 'डॉ. एम. एस. स्वामीनाथन ने भारत में हरित क्रांति का नेतृत्व किया।' } },
+            { id: 'gk3', subject: 'General Knowledge', source: 'builtin', ans: 1, createdAt: 1700000003, en: { q: 'Where is ICAR-Indian Agricultural Research Institute (IARI) located?', options: ['Karnal', 'New Delhi', 'Hyderabad', 'Bengaluru'], exp: 'IARI (Pusa Institute) is located in New Delhi.' }, hi: { q: 'ICAR-भारतीय कृषि अनुसंधान संस्थान (IARI) कहाँ स्थित है?', options: ['करनाल', 'नई दिल्ली', 'हैदराबाद', 'बेंगलुरु'], exp: 'IARI (पूसा संस्थान) नई दिल्ली में स्थित है।' } },
+            { id: 'gk4', subject: 'General Knowledge', source: 'builtin', ans: 2, createdAt: 1700000004, en: { q: 'Which soil is also known as Regur soil and is best for cotton?', options: ['Alluvial Soil', 'Red Soil', 'Black Soil', 'Laterite Soil'], exp: 'Black soil (Regur) retains moisture well and is ideal for cotton.' }, hi: { q: 'किस मिट्टी को रेगुर मिट्टी कहा जाता है और यह कपास के लिए सर्वोत्तम है?', options: ['जलोढ़ मिट्टी', 'लाल मिट्टी', 'काली मिट्टी', 'लैटेराइट मिट्टी'], exp: 'काली मिट्टी (रेगुर) कपास की खेती के लिए सर्वोत्तम होती है।' } },
+            { id: 'gk5', subject: 'General Knowledge', source: 'builtin', ans: 0, createdAt: 1700000005, en: { q: 'Which state is the largest producer of wheat in India?', options: ['Uttar Pradesh', 'Punjab', 'Madhya Pradesh', 'Haryana'], exp: 'Uttar Pradesh produces the highest volume of wheat in India.' }, hi: { q: 'भारत में गेहूं का सबसे बड़ा उत्पादक राज्य कौन सा है?', options: ['उत्तर प्रदेश', 'पंजाब', 'मध्य प्रदेश', 'हरियाणा'], exp: 'उत्तर प्रदेश भारत में गेहूं का सबसे बड़ा उत्पादक राज्य है।' } },
+            { id: 'gk6', subject: 'General Knowledge', source: 'builtin', ans: 1, createdAt: 1700000006, en: { q: 'Which Article of the Indian Constitution deals with the Finance Commission?', options: ['Article 260', 'Article 280', 'Article 324', 'Article 352'], exp: 'Article 280 provides for the Finance Commission.' }, hi: { q: 'भारतीय संविधान का कौन सा अनुच्छेद वित्त आयोग से संबंधित है?', options: ['अनुच्छेद 260', 'अनुच्छेद 280', 'अनुच्छेद 324', 'अनुच्छेद 352'], exp: 'अनुच्छेद 280 में वित्त आयोग का प्रावधान है।' } },
+
+            // Mathematics (6)
+            { id: 'm1', subject: 'Mathematics', source: 'builtin', ans: 1, createdAt: 1700000007, en: { q: 'A finishes a work in 12 days and B in 18 days. Together they finish it in how many days?', options: ['6.5 days', '7.2 days', '7.5 days', '8 days'], exp: '1/12 + 1/18 = 5/36 => 36/5 = 7.2 days.' }, hi: { q: 'A एक कार्य 12 दिन में और B 18 दिन में करता है। दोनों मिलकर कितने दिन में करेंगे?', options: ['6.5 दिन', '7.2 दिन', '7.5 दिन', '8 दिन'], exp: '1/12 + 1/18 = 5/36 => 36/5 = 7.2 दिन।' } },
+            { id: 'm2', subject: 'Mathematics', source: 'builtin', ans: 0, createdAt: 1700000008, en: { q: 'If x + (1/x) = 5, what is the value of x^2 + (1/x^2)?', options: ['23', '25', '27', '21'], exp: '(x + 1/x)^2 = 25 => x^2 + 1/x^2 = 25 - 2 = 23.' }, hi: { q: 'यदि x + (1/x) = 5 है, तो x^2 + (1/x^2) का मान क्या होगा?', options: ['23', '25', '27', '21'], exp: '(x + 1/x)^2 = 25 => x^2 + 1/x^2 = 25 - 2 = 23।' } },
+            { id: 'm3', subject: 'Mathematics', source: 'builtin', ans: 1, createdAt: 1700000009, en: { q: 'The average of 5 consecutive odd numbers is 27. What is the largest number?', options: ['29', '31', '33', '35'], exp: 'Numbers are 23, 25, 27, 29, 31. Largest is 31.' }, hi: { q: '5 क्रमागत विषम संख्याओं का औसत 27 है। सबसे बड़ी संख्या कौन सी है?', options: ['29', '31', '33', '35'], exp: 'संख्याएं 23, 25, 27, 29, 31 हैं। सबसे बड़ी 31 है।' } },
+            { id: 'm4', subject: 'Mathematics', source: 'builtin', ans: 2, createdAt: 1700000010, en: { q: 'What is the simple interest on Rs. 4,000 at 8% per annum for 3 years?', options: ['Rs. 840', 'Rs. 900', 'Rs. 960', 'Rs. 1,020'], exp: 'SI = (4000 x 8 x 3) / 100 = Rs. 960.' }, hi: { q: '₹4,000 पर 8% वार्षिक दर से 3 वर्षों का साधारण ब्याज कितना होगा?', options: ['₹840', '₹900', '₹960', '₹1,020'], exp: 'ब्याज = (4000 x 8 x 3) / 100 = ₹960।' } },
+            { id: 'm5', subject: 'Mathematics', source: 'builtin', ans: 1, createdAt: 1700000011, en: { q: 'If sin(theta) = 3/5 (acute angle), what is tan(theta)?', options: ['4/5', '3/4', '4/3', '5/4'], exp: 'Perpendicular = 3, Hypotenuse = 5 => Base = 4. tan(theta) = 3/4.' }, hi: { q: 'यदि sin(theta) = 3/5 (न्यूनकोण), तो tan(theta) का मान क्या होगा?', options: ['4/5', '3/4', '4/3', '5/4'], exp: 'लंब = 3, कर्ण = 5 => आधार = 4। अतः tan(theta) = 3/4।' } },
+            { id: 'm6', subject: 'Mathematics', source: 'builtin', ans: 2, createdAt: 1700000012, en: { q: 'An item is sold for Rs. 600 at 20% profit. What was the cost price?', options: ['Rs. 450', 'Rs. 480', 'Rs. 500', 'Rs. 520'], exp: 'CP = 600 / 1.20 = Rs. 500.' }, hi: { q: 'एक वस्तु 20% लाभ पर ₹600 में बेची गई। उसका क्रय मूल्य क्या था?', options: ['₹450', '₹480', '₹500', '₹520'], exp: 'क्रय मूल्य = 600 / 1.20 = ₹500।' } },
+
+            // General Science (6)
+            { id: 'sc1', subject: 'General Science', source: 'builtin', ans: 1, createdAt: 1700000013, en: { q: 'Which plant tissue transports water and minerals from roots to leaves?', options: ['Phloem', 'Xylem', 'Parenchyma', 'Collenchyma'], exp: 'Xylem transports water upward from roots.' }, hi: { q: 'पौधों में जड़ों से पत्तियों तक जल और खनिजों का परिवहन कौन सा ऊतक करता है?', options: ['फ्लोएम', 'जाइलम', 'पैरेन्काइमा', 'कोलेन्काइमा'], exp: 'जाइलम जड़ों से पत्तियों तक जल का परिवहन करता है।' } },
+            { id: 'sc2', subject: 'General Science', source: 'builtin', ans: 1, createdAt: 1700000014, en: { q: 'What is the chemical name of Baking Soda?', options: ['Sodium Carbonate', 'Sodium Bicarbonate', 'Calcium Carbonate', 'Sodium Hydroxide'], exp: 'Baking soda is Sodium Bicarbonate (NaHCO3).' }, hi: { q: 'बेकिंग सोडा का रासायनिक नाम क्या है?', options: ['सोडियम कार्बोनेट', 'सोडियम बाइकार्बोनेट', 'कैल्शियम कार्बोनेट', 'सोडियम हाइड्रॉक्साइड'], exp: 'बेकिंग सोडा सोडियम बाइकार्बोनेट (NaHCO3) है।' } },
+            { id: 'sc3', subject: 'General Science', source: 'builtin', ans: 0, createdAt: 1700000015, en: { q: 'Which organelle is called the Powerhouse of the Cell?', options: ['Mitochondria', 'Ribosome', 'Golgi Apparatus', 'Lysosome'], exp: 'Mitochondria generate ATP energy for the cell.' }, hi: { q: 'किस कोशिकांग को कोशिका का पावरहाउस कहा जाता है?', options: ['माइटोकॉन्ड्रिया', 'राइबोसोम', 'गॉल्जीकाय', 'लाइसोसोम'], exp: 'माइटोकॉन्ड्रिया कोशिका के लिए ATP ऊर्जा उत्पन्न करता है।' } },
+            { id: 'sc4', subject: 'General Science', source: 'builtin', ans: 2, createdAt: 1700000016, en: { q: 'Which mirror is used as a rear-view mirror in vehicles?', options: ['Plane Mirror', 'Concave Mirror', 'Convex Mirror', 'Cylindrical Mirror'], exp: 'Convex mirrors provide an erect, diminished image with a wide field of view.' }, hi: { q: 'वाहनों में पीछे का दृश्य देखने के लिए किस दर्पण का उपयोग होता है?', options: ['समतल दर्पण', 'अवतल दर्पण', 'उत्तल दर्पण', 'बेलनाकार दर्पण'], exp: 'उत्तल दर्पण सीधा और विस्तृत दृश्य क्षेत्र दिखाता है।' } },
+            { id: 'sc5', subject: 'General Science', source: 'builtin', ans: 0, createdAt: 1700000017, en: { q: 'What is the SI unit of electrical resistance?', options: ['Ohm', 'Volt', 'Ampere', 'Watt'], exp: 'Electrical resistance is measured in Ohms.' }, hi: { q: 'विद्युत प्रतिरोध का SI मात्रक क्या है?', options: ['ओम (Ohm)', 'वोल्ट', 'एम्पियर', 'वाट'], exp: 'विद्युत प्रतिरोध को ओम में मापा जाता है।' } },
+            { id: 'sc6', subject: 'General Science', source: 'builtin', ans: 3, createdAt: 1700000018, en: { q: 'Which vitamin deficiency causes Night Blindness?', options: ['Vitamin B12', 'Vitamin C', 'Vitamin D', 'Vitamin A'], exp: 'Vitamin A deficiency causes night blindness.' }, hi: { q: 'किस विटामिन की कमी से रतौंधी (Night Blindness) होती है?', options: ['विटामिन B12', 'विटामिन C', 'विटामिन D', 'विटामिन A'], exp: 'विटामिन A की कमी से रतौंधी होती है।' } },
+
+            // Social Science (6)
+            { id: 'ss1', subject: 'Social Science', source: 'builtin', ans: 2, createdAt: 1700000019, en: { q: 'What is the minimum age to become a member of the Lok Sabha?', options: ['18 years', '21 years', '25 years', '30 years'], exp: 'A candidate must be at least 25 years old for Lok Sabha.' }, hi: { q: 'लोकसभा का सदस्य बनने के लिए न्यूनतम आयु कितनी है?', options: ['18 वर्ष', '21 वर्ष', '25 वर्ष', '30 वर्ष'], exp: 'लोकसभा सदस्य के लिए न्यूनतम आयु 25 वर्ष है।' } },
+            { id: 'ss2', subject: 'Social Science', source: 'builtin', ans: 1, createdAt: 1700000020, en: { q: 'NABARD was established on the recommendation of which committee?', options: ['Narasimham Committee', 'B. Sivaraman Committee', 'Kelkar Committee', 'Tendulkar Committee'], exp: 'NABARD was established in 1982 based on B. Sivaraman Committee.' }, hi: { q: 'नाबार्ड (NABARD) की स्थापना किस समिति की सिफारिश पर हुई थी?', options: ['नरसिम्हम समिति', 'बी. शिवरामन समिति', 'केलकर समिति', 'तेंदुलकर समिति'], exp: 'नाबार्ड की स्थापना 1982 में बी. शिवरामन समिति की सिफारिश पर हुई थी।' } },
+            { id: 'ss3', subject: 'Social Science', source: 'builtin', ans: 0, createdAt: 1700000021, en: { q: 'Which Constitutional Amendment gave constitutional status to Panchayati Raj?', options: ['73rd Amendment Act', '74th Amendment Act', '42nd Amendment Act', '86th Amendment Act'], exp: 'The 73rd Amendment Act (1992) formalized Panchayati Raj.' }, hi: { q: 'किस संविधान संशोधन ने पंचायती राज को संवैधानिक दर्जा दिया?', options: ['73वां संशोधन अधिनियम', '74वां संशोधन अधिनियम', '42वां संशोधन अधिनियम', '86वां संशोधन अधिनियम'], exp: '1992 के 73वें संविधान संशोधन ने पंचायती राज को संवैधानिक दर्जा दिया।' } },
+            { id: 'ss4', subject: 'Social Science', source: 'builtin', ans: 3, createdAt: 1700000022, en: { q: 'Which river is known as the Sorrow of Bihar?', options: ['Ganga', 'Damodar', 'Son', 'Kosi'], exp: 'Kosi River causes frequent floods in Bihar.' }, hi: { q: 'किस नदी को बिहार का शोक कहा जाता है?', options: ['गंगा', 'दामोदर', 'सोन', 'कोसी'], exp: 'कोसी नदी को बिहार का शोक कहा जाता है।' } },
+            { id: 'ss5', subject: 'Social Science', source: 'builtin', ans: 1, createdAt: 1700000023, en: { q: 'Who founded the Indian National Congress in 1885?', options: ['Mahatma Gandhi', 'A. O. Hume', 'Bal Gangadhar Tilak', 'Dadabhai Naoroji'], exp: 'A. O. Hume founded the INC in December 1885.' }, hi: { q: '1885 में भारतीय राष्ट्रीय कांग्रेस की स्थापना किसने की थी?', options: ['महात्मा गांधी', 'ए. ओ. ह्यूम', 'बाल गंगाधर तिलक', 'दादाभाई नौरोजी'], exp: 'ए. ओ. ह्यूम ने 1885 में भारतीय राष्ट्रीय कांग्रेस की स्थापना की थी।' } },
+            { id: 'ss6', subject: 'Social Science', source: 'builtin', ans: 2, createdAt: 1700000024, en: { q: 'Which of the following is a Kharif crop in India?', options: ['Wheat', 'Mustard', 'Rice (Paddy)', 'Gram'], exp: 'Rice (Paddy) is a major Kharif crop.' }, hi: { q: 'निम्नलिखित में से कौन सी भारत की एक खरीफ फसल है?', options: ['गेहूं', 'सरसों', 'धान (चावल)', 'चना'], exp: 'धान एक प्रमुख खरीफ फसल है।' } },
+
+            // IT / Computer Science (6)
+            { id: 'it1', subject: 'IT / Computer Science', source: 'builtin', ans: 2, createdAt: 1700000025, en: { q: 'Which of the following is NOT one of the four necessary conditions for Deadlock?', options: ['Mutual Exclusion', 'Hold and Wait', 'Preemption', 'Circular Wait'], exp: 'The 4th condition is No Preemption, not Preemption.' }, hi: { q: 'निम्नलिखित में से कौन सी डेडलॉक की चार आवश्यक शर्तों में से एक नहीं है?', options: ['म्यूचुअल एक्सक्लूजन', 'होल्ड एंड वेट', 'प्रीएम्प्शन (Preemption)', 'सर्कुलर वेट'], exp: 'डेडलॉक की शर्त No Preemption होती है, Preemption नहीं।' } },
+            { id: 'it2', subject: 'IT / Computer Science', source: 'builtin', ans: 1, createdAt: 1700000026, en: { q: 'What is the worst-case time complexity of Binary Search?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], exp: 'Binary Search halves the search space each step: O(log n).' }, hi: { q: 'बाइनरी सर्च की वर्स्ट-केस टाइम कॉम्प्लेक्सिटी क्या होती है?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], exp: 'बाइनरी सर्च की जटिलता O(log n) होती है।' } },
+            { id: 'it3', subject: 'IT / Computer Science', source: 'builtin', ans: 2, createdAt: 1700000027, en: { q: 'Which HTTP status code indicates Not Found?', options: ['200', '301', '404', '500'], exp: 'HTTP 404 means the requested resource was not found.' }, hi: { q: 'कौन सा HTTP स्टेटस कोड Not Found दर्शाता है?', options: ['200', '301', '404', '500'], exp: 'HTTP 404 का अर्थ Not Found होता है।' } },
+            { id: 'it4', subject: 'IT / Computer Science', source: 'builtin', ans: 0, createdAt: 1700000028, en: { q: 'A table in 2NF must be in 1NF and have no:', options: ['Partial Dependency', 'Transitive Dependency', 'Multivalued Dependency', 'Foreign Keys'], exp: '2NF eliminates partial dependencies.' }, hi: { q: '2NF में होने के लिए टेबल को 1NF में होना चाहिए और उसमें कोई ______ न हो:', options: ['आंशिक निर्भरता (Partial Dependency)', 'संक्रामक निर्भरता', 'बहुमान निर्भरता', 'फॉरेन की'], exp: '2NF आंशिक निर्भरता (Partial Dependency) को हटाता है।' } },
+            { id: 'it5', subject: 'IT / Computer Science', source: 'builtin', ans: 1, createdAt: 1700000029, en: { q: 'Which layer of the OSI model handles routing of packets?', options: ['Data Link Layer', 'Network Layer', 'Transport Layer', 'Session Layer'], exp: 'The Network Layer (Layer 3) handles IP addressing and routing.' }, hi: { q: 'OSI मॉडल की कौन सी लेयर पैकेट रूटिंग करती है?', options: ['डेटा लिंक लेयर', 'नेटवर्क लेयर', 'ट्रांसपोर्ट लेयर', 'सेशन लेयर'], exp: 'नेटवर्क लेयर (लेयर 3) पैकेट रूटिंग का कार्य करती है।' } },
+            { id: 'it6', subject: 'IT / Computer Science', source: 'builtin', ans: 0, createdAt: 1700000030, en: { q: 'Which SQL command removes a table and its structure completely?', options: ['DROP TABLE', 'DELETE TABLE', 'TRUNCATE TABLE', 'REMOVE TABLE'], exp: 'DROP TABLE deletes both the data and table schema.' }, hi: { q: 'टेबल और उसकी संरचना को पूरी तरह हटाने के लिए किस SQL कमांड का उपयोग होता है?', options: ['DROP TABLE', 'DELETE TABLE', 'TRUNCATE TABLE', 'REMOVE TABLE'], exp: 'DROP TABLE डेटा और संरचना दोनों को हटा देता है।' } }
+        ];
+
+        // =====================================================================
+        // 3. APPLICATION STATE
+        // =====================================================================
+        const state = {
+            tab: 'dashboard',
+            lang: 'en',
+            apiKey: '',
+            negMark: 0.25,
+            timePerQ: 60,
+            questions: BUILTIN_QUESTIONS.map(q => JSON.parse(JSON.stringify(q))),
+            revision: {}, // map of questionId -> mistakeCount
+            history: [],
+            storageEngine: 'localStorage',
+            pdfDoc: null,
+            pdfName: '',
+            pdfCancelled: false,
+            activeAbortCtrl: null,
+            lastPdfSaved: [],
+            lastAiSaved: [],
+            aiMode: 'topic',
+            exam: null,
+            lastResult: null,
+            timer: null
+        };
+
+        let modalCb = null;
+
+        // =====================================================================
+        // 4. CORE NAVIGATION & SINGLE DELEGATED CLICK LISTENER (BOUND FIRST!)
+        // =====================================================================
+        function switchTab(tabName) {
+            const validTabs = ['dashboard', 'test', 'pdf', 'ai', 'bank', 'revision', 'settings'];
+            if (!validTabs.includes(tabName)) return;
+            state.tab = tabName;
+
+            document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById('view-' + tabName);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-tab') === tabName;
+                btn.className = isActive
+                    ? 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm'
+                    : 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+            });
+
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-tab') === tabName;
+                btn.className = isActive
+                    ? 'mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-indigo-600 bg-indigo-50 font-bold transition'
+                    : 'mob-nav-btn relative min-w-[60px] min-h-[48px] flex-1 flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-slate-500 font-semibold transition';
+            });
+
+            renderCurrentTabSafely();
+        }
+
+        function renderCurrentTabSafely() {
+            try {
+                if (state.tab === 'dashboard') renderDashboard();
+                else if (state.tab === 'test') renderTestSetupInfo();
+                else if (state.tab === 'bank') renderBank();
+                else if (state.tab === 'revision') renderRevision();
+                else if (state.tab === 'settings') renderSettings();
+            } catch (err) {
+                console.error('Render error in tab ' + state.tab + ':', err);
+            }
+        }
+
+        // Bind delegated click listener IMMEDIATELY in independent try/catch
+        try {
+            document.addEventListener('click', function (e) {
+                const tabBtn = e.target.closest('[data-tab]');
+                if (tabBtn) {
+                    const target = tabBtn.getAttribute('data-tab');
+                    if (target) switchTab(target);
+                    return;
+                }
+
+                const actBtn = e.target.closest('[data-action]');
+                if (!actBtn) return;
+                const action = actBtn.getAttribute('data-action');
+                handleDelegatedAction(action, actBtn, e);
+            });
+        } catch (navErr) {
+            console.error('Critical navigation bind error:', navErr);
+        }
+
+        // =====================================================================
+        // 5. HELPERS, TOAST & CUSTOM MODAL
+        // =====================================================================
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+        }
+
+        function subjLabel(id) {
+            if (id === 'ALL') return t('allSubjects');
+            if (id === 'AUTO') return t('autoDetect');
+            const s = SUBJECTS.find(x => x.id === id);
+            return s ? (state.lang === 'hi' ? s.hi : s.en) : id;
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function toast(msg, type) {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold ' + (colors[type] || colors.info);
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function openConfirm(title, msg, okText, onOk, danger, cancelText) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = msg;
+            document.getElementById('modal-cancel').textContent = cancelText || (state.lang === 'hi' ? 'रद्द करें' : 'Cancel');
+            const okBtn = document.getElementById('modal-ok');
+            okBtn.textContent = okText;
+            okBtn.className = danger
+                ? 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition'
+                : 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition';
+            modalCb = onOk;
+            const m = document.getElementById('confirm-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            modalCb = null;
+        }
+
+        // =====================================================================
+        // 6. STORAGE (localStorage + IndexedDB FALLBACK)
+        // =====================================================================
+        function openIDB() {
+            return new Promise((resolve, reject) => {
+                try {
+                    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                    const req = indexedDB.open('ICARPrepV6DB', 1);
+                    req.onupgradeneeded = e => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                } catch (e) { reject(e); }
+            });
+        }
+
+        async function idbPut(key, val) {
+            try {
+                const db = await openIDB();
+                return new Promise(resolve => {
+                    const tx = db.transaction('kv', 'readwrite');
+                    tx.objectStore('kv').put(val, key);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (e) { return false; }
+        }
+
+        async function idbGet(key) {
+            try {
+                const db = await openIDB();
+                return new Promise(resolve => {
+                    const tx = db.transaction('kv', 'readonly');
+                    const req = tx.objectStore('kv').get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) { return null; }
+        }
+
+        function safeSet(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+                state.storageEngine = 'localStorage';
+                return true;
+            } catch (e) {
+                state.storageEngine = 'IndexedDB';
+                idbPut(key, val);
+                return false;
+            }
+        }
+
+        function safeGet(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function normalizeSubject(s, fallback) {
+            const ids = SUBJECTS.map(x => x.id);
+            if (ids.includes(s)) return s;
+            const low = String(s || '').toLowerCase();
+            if (low.includes('math')) return 'Mathematics';
+            if (low.includes('sci') && !low.includes('soc')) return 'General Science';
+            if (low.includes('soc') || low.includes('hist') || low.includes('geo')) return 'Social Science';
+            if (low.includes('it') || low.includes('comp')) return 'IT / Computer Science';
+            return ids.includes(fallback) ? fallback : 'General Knowledge';
+        }
+
+        function normalizeQuestion(raw, source, fallbackSubj) {
+            if (!raw || typeof raw !== 'object') return null;
+            const enQ = String((raw.en && raw.en.q) || (raw.question && raw.question.en) || raw.q || '').trim();
+            const hiQ = String((raw.hi && raw.hi.q) || (raw.question && raw.question.hi) || enQ).trim();
+            if (!enQ) return null;
+
+            const rawEnOpts = Array.isArray(raw.en && raw.en.options) ? raw.en.options : (Array.isArray(raw.options && raw.options.en) ? raw.options.en : []);
+            const rawHiOpts = Array.isArray(raw.hi && raw.hi.options) ? raw.hi.options : (Array.isArray(raw.options && raw.options.hi) ? raw.options.hi : []);
+            const enOpts = [0, 1, 2, 3].map(i => String(rawEnOpts[i] || rawHiOpts[i] || ('Option ' + ['A', 'B', 'C', 'D'][i])).trim());
+            const hiOpts = [0, 1, 2, 3].map(i => String(rawHiOpts[i] || enOpts[i]).trim());
+
+            let ans = typeof raw.ans === 'number' ? raw.ans : (typeof raw.correctIndex === 'number' ? raw.correctIndex : 0);
+            if (ans < 0 || ans > 3 || Number.isNaN(ans)) ans = 0;
+
+            const enExp = String((raw.en && raw.en.exp) || (raw.explanation && raw.explanation.en) || '').trim();
+            const hiExp = String((raw.hi && raw.hi.exp) || (raw.explanation && raw.explanation.hi) || enExp).trim();
+
+            return {
+                id: String(raw.id || ('q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))),
+                subject: normalizeSubject(raw.subject, fallbackSubj || 'General Knowledge'),
+                source: (raw.source === 'pdf' || raw.source === 'ai' || raw.source === 'builtin') ? raw.source : (source || 'builtin'),
+                en: { q: enQ, options: enOpts, exp: enExp },
+                hi: { q: hiQ, options: hiOpts, exp: hiExp },
+                ans: ans,
+                createdAt: raw.createdAt || Date.now()
+            };
+        }
+
+        function saveAndSyncQuestions(newItems, sourceType) {
+            const seen = new Set(state.questions.map(q => q.en.q.trim().toLowerCase()));
+            const added = [];
+            newItems.forEach(item => {
+                const norm = normalizeQuestion(item, sourceType, item.subject || 'General Knowledge');
+                if (!norm) return;
+                const key = norm.en.q.trim().toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    added.push(norm);
+                }
+            });
+            if (added.length > 0) {
+                state.questions = [...added, ...state.questions];
+                safeSet(KEYS.QUESTIONS, state.questions);
+                updateBadges();
+                renderCurrentTabSafely();
+            }
+            return added;
+        }
+
+        function loadStorageSync() {
+            state.lang = safeGet(KEYS.LANG, 'en') === 'hi' ? 'hi' : 'en';
+            state.apiKey = String(safeGet(KEYS.API_KEY, '') || '').trim();
+            const nm = parseFloat(safeGet(KEYS.NEG_MARK, 0.25));
+            state.negMark = [0, 0.25, 0.33].includes(nm) ? nm : 0.25;
+            const tpq = parseInt(safeGet(KEYS.TIME_PER_Q, 60), 10);
+            state.timePerQ = [30, 45, 60, 90].includes(tpq) ? tpq : 60;
+
+            let savedQ = safeGet(KEYS.QUESTIONS, null);
+            if (!Array.isArray(savedQ) || savedQ.length === 0) {
+                savedQ = safeGet('icar_v6_questions', null);
+            }
+            if (Array.isArray(savedQ) && savedQ.length > 0) {
+                const valid = savedQ.map(q => normalizeQuestion(q, q.source || 'builtin')).filter(Boolean);
+                if (valid.length > 0) state.questions = valid;
+            }
+            const savedRev = safeGet(KEYS.REVISION, {});
+            if (savedRev && typeof savedRev === 'object' && !Array.isArray(savedRev)) {
+                state.revision = savedRev;
+            } else if (Array.isArray(savedRev)) {
+                const map = {};
+                savedRev.forEach(id => { map[id] = 1; });
+                state.revision = map;
+            }
+            const savedHist = safeGet(KEYS.HISTORY, []);
+            state.history = Array.isArray(savedHist) ? savedHist : [];
+        }
+
+        async function checkIDBAsync() {
+            try {
+                const idbQ = await idbGet(KEYS.QUESTIONS);
+                if (Array.isArray(idbQ) && idbQ.length > state.questions.length) {
+                    const valid = idbQ.map(q => normalizeQuestion(q, q.source || 'builtin')).filter(Boolean);
+                    if (valid.length > 0) {
+                        state.questions = valid;
+                        state.storageEngine = 'IndexedDB';
+                        updateBadges();
+                        renderCurrentTabSafely();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // 7. LANGUAGE & BADGES (NEVER WIPES PDF INPUT)
+        // =====================================================================
+        function populateSelects() {
+            const allOpts = [{ id: 'ALL' }, ...SUBJECTS];
+            ['dash-subject', 'setup-subject', 'bank-filter-subj'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value || 'ALL';
+                el.innerHTML = allOpts.map(s => `<option value="${esc(s.id)}">${esc(subjLabel(s.id))}</option>`).join('');
+                el.value = allOpts.some(x => x.id === prev) ? prev : 'ALL';
+            });
+
+            document.querySelectorAll('.subj-only').forEach(el => {
+                const prev = el.value || SUBJECTS[0].id;
+                el.innerHTML = SUBJECTS.map(s => `<option value="${esc(s.id)}">${esc(subjLabel(s.id))}</option>`).join('');
+                el.value = SUBJECTS.some(x => x.id === prev) ? prev : SUBJECTS[0].id;
+            });
+
+            const pdfSubj = document.getElementById('pdf-subject');
+            if (pdfSubj) {
+                const prev = pdfSubj.value || 'AUTO';
+                const opts = [{ id: 'AUTO' }, ...SUBJECTS];
+                pdfSubj.innerHTML = opts.map(s => `<option value="${esc(s.id)}">${esc(subjLabel(s.id))}</option>`).join('');
+                pdfSubj.value = opts.some(x => x.id === prev) ? prev : 'AUTO';
+            }
+        }
+
+        function getValidRevisionIds() {
+            return Object.keys(state.revision).filter(id => state.questions.some(q => q.id === id));
+        }
+
+        function updateBadges() {
+            const bankBadge = document.getElementById('badge-bank');
+            if (bankBadge) bankBadge.textContent = state.questions.length;
+            const mobBankBadge = document.getElementById('mob-badge-bank');
+            if (mobBankBadge) mobBankBadge.textContent = state.questions.length;
+
+            const revCount = getValidRevisionIds().length;
+            const revBadge = document.getElementById('badge-revision');
+            if (revBadge) {
+                revBadge.textContent = revCount;
+                revBadge.classList.toggle('hidden', revCount === 0);
+            }
+            const mobRevBadge = document.getElementById('mob-badge-revision');
+            if (mobRevBadge) {
+                mobRevBadge.textContent = revCount;
+                mobRevBadge.classList.toggle('hidden', revCount === 0);
+            }
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = state.lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.getAttribute('data-i18n'));
+            });
+            document.querySelectorAll('.lang-toggle-text').forEach(el => {
+                el.textContent = t('toggleLang');
+            });
+
+            const aiTopic = document.getElementById('ai-topic-input');
+            if (aiTopic) aiTopic.placeholder = t('topicPlaceholder');
+            const aiNotes = document.getElementById('ai-notes-input');
+            if (aiNotes) aiNotes.placeholder = t('notesPlaceholder');
+            const bankSearch = document.getElementById('bank-search');
+            if (bankSearch) bankSearch.placeholder = t('searchPlaceholder');
+
+            populateSelects();
+            updateBadges();
+            renderCurrentTabSafely();
+            if (state.exam) renderExamQuestion();
+            if (state.lastResult && !document.getElementById('test-results-view').classList.contains('hidden')) {
+                renderResults(state.lastResult);
+            }
+            if (state.lastPdfSaved.length > 0) renderPdfResults();
+            if (state.lastAiSaved.length > 0) renderAiResults();
+        }
+
+        function setLang(lang) {
+            state.lang = lang === 'hi' ? 'hi' : 'en';
+            safeSet(KEYS.LANG, state.lang);
+            applyLanguage();
+            toast(state.lang === 'hi' ? 'भाषा हिन्दी में बदल गई।' : 'Language switched to English.', 'success');
+        }
+
+        // =====================================================================
+        // 8. DASHBOARD & TEST SETUP
+        // =====================================================================
+        function getPool(subjId, srcId) {
+            const subj = document.getElementById(subjId) ? document.getElementById(subjId).value : 'ALL';
+            const src = document.getElementById(srcId) ? document.getElementById(srcId).value : 'all';
+            return state.questions.filter(q => {
+                const okSubj = subj === 'ALL' || q.subject === subj;
+                const okSrc = src === 'all' || (src === 'custom' && q.source !== 'builtin') || (src === 'builtin' && q.source === 'builtin');
+                return okSubj && okSrc;
+            });
+        }
+
+        function renderDashboard() {
+            const total = state.questions.length;
+            const custom = state.questions.filter(q => q.source !== 'builtin').length;
+            const builtin = total - custom;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-breakdown').textContent = state.lang === 'hi'
+                ? `${builtin} बिल्ट-इन • ${custom} PDF/AI`
+                : `${builtin} Built-in • ${custom} PDF/AI`;
+
+            document.getElementById('stat-tests').textContent = state.history.length;
+            if (state.history.length > 0) {
+                const avg = Math.round(state.history.reduce((s, h) => s + (h.acc || 0), 0) / state.history.length);
+                document.getElementById('stat-avg-acc').textContent = avg + '%';
+            } else {
+                document.getElementById('stat-avg-acc').textContent = '--';
+            }
+            document.getElementById('stat-revision').textContent = getValidRevisionIds().length;
+
+            const pool = getPool('dash-subject', 'dash-source');
+            document.getElementById('dash-avail-text').textContent = state.lang === 'hi'
+                ? `इस फ़िल्टर में ${pool.length} प्रश्न उपलब्ध हैं`
+                : `${pool.length} questions available for this filter`;
+
+            const histEl = document.getElementById('dash-history');
+            if (state.history.length === 0) {
+                histEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">${esc(t('noHistory'))}</p>`;
+            } else {
+                histEl.innerHTML = state.history.slice(0, 10).map(h => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${esc(h.title)}</p>
+                            <p class="text-[11px] text-slate-500">${esc(h.date)}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs sm:text-sm font-extrabold text-indigo-700">${h.score}/${h.total}</p>
+                            <p class="text-[11px] font-bold text-emerald-600">${h.acc}%</p>
+                        </div>
+                    </div>`).join('');
+            }
+        }
+
+        function renderTestSetupInfo() {
+            const pool = getPool('setup-subject', 'setup-source');
+            document.getElementById('setup-avail-text').textContent = state.lang === 'hi'
+                ? `इस फ़िल्टर में ${pool.length} प्रश्न उपलब्ध हैं`
+                : `${pool.length} questions available for this filter`;
+            document.getElementById('setup-timer-info').textContent = state.lang === 'hi'
+                ? `समय: ${state.timePerQ} सेकंड प्रति प्रश्न`
+                : `Timer: ${state.timePerQ} sec per question`;
+            document.getElementById('setup-neg-info').textContent = state.lang === 'hi'
+                ? `मार्किंग: +1 / ${state.negMark ? '-' + state.negMark : '0'}`
+                : `Marking: +1 / ${state.negMark ? '-' + state.negMark : '0'}`;
+        }
+
+        // =====================================================================
+        // 9. CBT MOCK TEST ENGINE (WITH CANCEL EXAM & SUBMIT SUMMARY)
+        // =====================================================================
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startExam(questions, title) {
+            if (!questions || questions.length === 0) {
+                toast(state.lang === 'hi' ? 'कोई प्रश्न उपलब्ध नहीं है।' : 'No questions available for this filter.', 'warning');
+                return;
+            }
+            if (state.timer) clearInterval(state.timer);
+
+            state.exam = {
+                title: title,
+                questions: questions,
+                idx: 0,
+                seconds: questions.length * state.timePerQ,
+                states: questions.map((_, i) => ({ visited: i === 0, selected: null, marked: false }))
+            };
+
+            switchTab('test');
+            document.getElementById('test-idle-view').classList.add('hidden');
+            document.getElementById('test-results-view').classList.add('hidden');
+            document.getElementById('test-active-view').classList.remove('hidden');
+            document.getElementById('cbt-title').textContent = title;
+
+            updateTimerUI();
+            renderExamQuestion();
+
+            state.timer = setInterval(() => {
+                if (!state.exam) return;
+                state.exam.seconds--;
+                updateTimerUI();
+                if (state.exam.seconds <= 0) {
+                    clearInterval(state.timer);
+                    state.timer = null;
+                    toast(state.lang === 'hi' ? 'समय समाप्त! टेस्ट सबमिट हो रहा है।' : 'Time up! Auto-submitting test.', 'warning');
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            if (!state.exam) return;
+            const s = Math.max(0, state.exam.seconds);
+            const mm = String(Math.floor(s / 60)).padStart(2, '0');
+            const ss = String(s % 60).padStart(2, '0');
+            const el = document.getElementById('cbt-timer');
+            el.textContent = `${mm}:${ss}`;
+            el.className = s <= 60 ? 'font-mono font-bold text-base text-rose-400 animate-pulse' : 'font-mono font-bold text-base text-amber-300';
+        }
+
+        function renderExamQuestion() {
+            const ex = state.exam;
+            if (!ex) return;
+            const q = ex.questions[ex.idx];
+            const st = ex.states[ex.idx];
+            st.visited = true;
+            const l = q[state.lang] || q.en;
+
+            document.getElementById('cbt-q-num').textContent = state.lang === 'hi'
+                ? `प्रश्न ${ex.idx + 1} / ${ex.questions.length}`
+                : `Question ${ex.idx + 1} of ${ex.questions.length}`;
+            document.getElementById('cbt-q-subj').textContent = subjLabel(q.subject);
+            document.getElementById('cbt-q-text').textContent = l.q;
+            document.getElementById('cbt-marking-badge').textContent = `+1 / ${state.negMark ? '-' + state.negMark : '0'}`;
+
+            const labels = ['A', 'B', 'C', 'D'];
+            const optsEl = document.getElementById('cbt-options');
+            optsEl.innerHTML = l.options.map((txt, oi) => {
+                const chosen = st.selected === oi;
+                const cls = chosen
+                    ? 'border-indigo-600 bg-indigo-50/70 text-indigo-950'
+                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800';
+                const badgeCls = chosen ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600';
+                return `<button type="button" data-action="cbt-opt" data-opt="${oi}" class="w-full text-left p-4 min-h-[52px] rounded-xl border-2 transition flex items-start gap-3 ${cls}">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeCls}">${labels[oi]}</span>
+                    <span class="text-sm sm:text-base font-medium pt-0.5">${esc(txt)}</span>
+                </button>`;
+            }).join('');
+
+            document.getElementById('cbt-prev-btn').disabled = ex.idx === 0;
+            renderPalette();
+        }
+
+        function renderPalette() {
+            const ex = state.exam;
+            if (!ex) return;
+            const pal = document.getElementById('cbt-palette');
+            pal.innerHTML = ex.states.map((st, i) => {
+                let cls = 'bg-slate-200 text-slate-700 border border-slate-300';
+                if (st.marked && st.selected !== null) cls = 'bg-indigo-600 text-white ring-2 ring-emerald-400';
+                else if (st.marked) cls = 'bg-purple-600 text-white';
+                else if (st.selected !== null) cls = 'bg-emerald-500 text-white';
+                else if (st.visited) cls = 'bg-rose-500 text-white';
+                const currentRing = i === ex.idx ? ' ring-2 ring-indigo-600 ring-offset-2' : '';
+                return `<button type="button" data-action="cbt-jump" data-idx="${i}" class="h-9 rounded-lg font-bold text-xs transition ${cls}${currentRing}">${i + 1}</button>`;
+            }).join('');
+        }
+
+        function cancelExam() {
+            if (state.timer) { clearInterval(state.timer); state.timer = null; }
+            state.exam = null;
+            document.getElementById('test-active-view').classList.add('hidden');
+            document.getElementById('test-results-view').classList.add('hidden');
+            document.getElementById('test-idle-view').classList.remove('hidden');
+            renderTestSetupInfo();
+            toast(state.lang === 'hi' ? 'परीक्षा रद्द कर दी गई (कोई डेटा सेव नहीं हुआ)।' : 'Exam cancelled (answers discarded).', 'info');
+        }
+
+        function promptSubmitExam() {
+            if (!state.exam) return;
+            let ans = 0, unans = 0, marked = 0;
+            state.exam.states.forEach(s => {
+                if (s.selected !== null) ans++; else unans++;
+                if (s.marked) marked++;
+            });
+            const msg = state.lang === 'hi'
+                ? `उत्तर दिए गए: ${ans}\nबिना उत्तर: ${unans}\nरिव्यू मार्क: ${marked}\n\nक्या आप टेस्ट सबमिट करना चाहते हैं?`
+                : `Answered: ${ans}\nUnanswered: ${unans}\nMarked for Review: ${marked}\n\nSubmit your test now?`;
+            openConfirm(t('btnSubmitTest'), msg, t('btnSubmitTest'), finishExam, false);
+        }
+
+        function finishExam() {
+            const ex = state.exam;
+            if (!ex) return;
+            if (state.timer) { clearInterval(state.timer); state.timer = null; }
+
+            let correct = 0, wrong = 0, skipped = 0, addedWeak = 0;
+            const subjStats = {};
+
+            ex.questions.forEach((q, i) => {
+                if (!subjStats[q.subject]) subjStats[q.subject] = { total: 0, correct: 0, wrong: 0, skipped: 0 };
+                subjStats[q.subject].total++;
+
+                const sel = ex.states[i].selected;
+                if (sel === null) {
+                    skipped++;
+                    subjStats[q.subject].skipped++;
+                } else if (sel === q.ans) {
+                    correct++;
+                    subjStats[q.subject].correct++;
+                } else {
+                    wrong++;
+                    subjStats[q.subject].wrong++;
+                    if (!state.revision[q.id]) addedWeak++;
+                    state.revision[q.id] = (state.revision[q.id] || 0) + 1;
+                }
+            });
+            safeSet(KEYS.REVISION, state.revision);
+
+            const score = Number((correct - wrong * state.negMark).toFixed(2));
+            const attempted = correct + wrong;
+            const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+            state.history.unshift({
+                title: ex.title,
+                date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                score: score,
+                total: ex.questions.length,
+                acc: acc
+            });
+            if (state.history.length > 30) state.history.pop();
+            safeSet(KEYS.HISTORY, state.history);
+
+            state.lastResult = { title: ex.title, questions: ex.questions, states: ex.states, score, acc, correct, wrong, skipped, subjStats };
+            state.exam = null;
+
+            document.getElementById('test-active-view').classList.add('hidden');
+            document.getElementById('test-results-view').classList.remove('hidden');
+            renderResults(state.lastResult);
+            updateBadges();
+
+            if (addedWeak > 0) {
+                toast(state.lang === 'hi' ? `${addedWeak} गलत प्रश्न रिवीजन बैंक में सेव हुए।` : `${addedWeak} wrong question(s) added to Revision Bank.`, 'info');
+            }
+        }
+
+        function renderResults(res) {
+            document.getElementById('res-title').textContent = res.title;
+            document.getElementById('res-score').textContent = `${res.score}/${res.questions.length}`;
+            document.getElementById('res-acc').textContent = `${res.acc}%`;
+            document.getElementById('res-correct').textContent = res.correct;
+            document.getElementById('res-wrong').textContent = res.wrong;
+            document.getElementById('res-skipped').textContent = res.skipped;
+
+            document.getElementById('res-subj-table').innerHTML = Object.entries(res.subjStats || {}).map(([subj, st]) => {
+                const att = st.correct + st.wrong;
+                const pct = att > 0 ? Math.round((st.correct / att) * 100) : 0;
+                return `<tr>
+                    <td class="p-2.5 font-bold text-slate-800">${esc(subjLabel(subj))}</td>
+                    <td class="p-2.5 text-center font-bold text-emerald-700">${st.correct}</td>
+                    <td class="p-2.5 text-center font-bold text-rose-600">${st.wrong}</td>
+                    <td class="p-2.5 text-center text-slate-500">${st.skipped}</td>
+                    <td class="p-2.5 text-right font-extrabold ${pct >= 60 ? 'text-emerald-700' : 'text-amber-700'}">${pct}%</td>
+                </tr>`;
+            }).join('');
+
+            const labels = ['A', 'B', 'C', 'D'];
+            const negTxt = state.negMark ? '-' + state.negMark : '0';
+            document.getElementById('res-review-list').innerHTML = res.questions.map((q, i) => {
+                const sel = res.states[i].selected;
+                const isOk = sel === q.ans;
+                const isSkip = sel === null;
+                const l = q[state.lang] || q.en;
+                const border = isSkip ? 'border-slate-200 bg-slate-50/50' : isOk ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30';
+                return `
+                    <div class="p-4 rounded-xl border ${border} space-y-2.5">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-slate-500">Q${i + 1} • ${esc(subjLabel(q.subject))}</span>
+                            <span class="${isSkip ? 'text-slate-500' : isOk ? 'text-emerald-700' : 'text-rose-700'}">${isSkip ? t('resSkipped') : isOk ? '+1' : negTxt}</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-900">${esc(l.q)}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${l.options.map((o, oi) => {
+                                let c = 'bg-white border-slate-200 text-slate-700';
+                                if (oi === q.ans) c = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
+                                else if (oi === sel && !isOk) c = 'bg-rose-100 border-rose-400 text-rose-900 font-bold';
+                                return `<div class="px-3 py-1.5 rounded-lg border text-xs ${c}">${labels[oi]}. ${esc(o)}</div>`;
+                            }).join('')}
+                        </div>
+                        ${l.exp ? `<p class="text-xs text-slate-700 bg-white/80 p-2.5 rounded-lg border border-slate-200"><strong class="text-indigo-700">${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 10. GEMINI API HELPER (25s TIMEOUT + TRUNCATED JSON + REGEX FALLBACK)
+        // =====================================================================
+        function parseResilientJsonArray(rawText) {
+            if (!rawText || typeof rawText !== 'string') return [];
+            const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+            try {
+                const parsed = JSON.parse(cleaned);
+                if (Array.isArray(parsed)) return parsed;
+                if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
+            } catch (e) {}
+
+            const recovered = [];
+            let depth = 0, inStr = false, escaped = false, start = -1;
+            for (let i = 0; i < cleaned.length; i++) {
+                const ch = cleaned[i];
+                if (inStr) {
+                    if (escaped) escaped = false;
+                    else if (ch === '\\') escaped = true;
+                    else if (ch === '"') inStr = false;
+                } else {
+                    if (ch === '"') inStr = true;
+                    else if (ch === '{') {
+                        if (depth === 0) start = i;
+                        depth++;
+                    } else if (ch === '}') {
+                        depth--;
+                        if (depth === 0 && start !== -1) {
+                            try {
+                                const obj = JSON.parse(cleaned.slice(start, i + 1));
+                                if (obj && (obj.en || obj.q || obj.question)) recovered.push(obj);
+                            } catch (ignore) {}
+                            start = -1;
+                        }
+                    }
+                }
+            }
+            return recovered;
+        }
+
+        async function callGeminiMCQs(parts, defaultSubj, timeoutMs) {
+            const apiKey = state.apiKey || '';
+            const model = apiKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                systemInstruction: {
+                    parts: [{ text: 'You are an expert ICAR T-3/T-4 exam MCQ extractor. Output ONLY a compact JSON array of bilingual MCQs with exact keys: subject, en: {q, options[4], exp}, hi: {q, options[4], exp}, ans (0-3). Keep explanations concise (1 sentence).' }]
+                },
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'ARRAY',
+                        items: {
+                            type: 'OBJECT',
+                            properties: {
+                                subject: { type: 'STRING' },
+                                en: {
+                                    type: 'OBJECT',
+                                    properties: { q: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } }, exp: { type: 'STRING' } },
+                                    required: ['q', 'options', 'exp']
+                                },
+                                hi: {
+                                    type: 'OBJECT',
+                                    properties: { q: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } }, exp: { type: 'STRING' } },
+                                    required: ['q', 'options', 'exp']
+                                },
+                                ans: { type: 'INTEGER' }
+                            },
+                            required: ['subject', 'en', 'hi', 'ans']
+                        }
+                    }
+                }
+            };
+
+            let lastErr = null;
+            for (let attempt = 0; attempt <= 1; attempt++) {
+                if (state.pdfCancelled) throw new Error('Cancelled');
+                const controller = new AbortController();
+                state.activeAbortCtrl = controller;
+                const timerId = setTimeout(() => controller.abort(), timeoutMs || 25000);
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timerId);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const raw = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '[]';
+                        const arr = parseResilientJsonArray(raw);
+                        return arr.map(item => ({
+                            ...item,
+                            subject: defaultSubj !== 'AUTO' ? normalizeSubject(defaultSubj) : normalizeSubject(item.subject)
+                        }));
+                    }
+                    lastErr = new Error('HTTP ' + res.status);
+                } catch (err) {
+                    clearTimeout(timerId);
+                    lastErr = err;
+                    if (state.pdfCancelled) throw err;
+                } finally {
+                    if (state.activeAbortCtrl === controller) state.activeAbortCtrl = null;
+                }
+                if (attempt < 1) await new Promise(r => setTimeout(r, 1200));
+            }
+            throw lastErr || new Error('Gemini API error');
+        }
+
+        function regexFallbackParse(text, subjTag) {
+            const subj = subjTag === 'AUTO' ? 'General Knowledge' : normalizeSubject(subjTag);
+            const normalizedText = String(text || '').replace(/\r/g, '\n');
+            const blocks = normalizedText.split(/(?=(?:^|\n)\s*(?:Q\.?\s*\d+|\d+[\.\)])\s+)/i);
+            const out = [];
+            blocks.forEach((blk, idx) => {
+                const m = blk.match(/(?:Q\.?\s*\d+|\d+[\.\)])\s*([\s\S]+?)\s*(?:\(?[Aa]\)?[\.\)]|\([Aa]\))\s*([\s\S]+?)\s*(?:\(?[Bb]\)?[\.\)]|\([Bb]\))\s*([\s\S]+?)\s*(?:\(?[Cc]\)?[\.\)]|\([Cc]\))\s*([\s\S]+?)\s*(?:\(?[Dd]\)?[\.\)]|\([Dd]\))\s*([\s\S]+?)(?=(?:Ans(?:wer)?|उत्तर|Correct)[:\-\s]|$)/i);
+                if (!m) return;
+                const q = m[1].trim().replace(/\s+/g, ' ');
+                const opts = [m[2], m[3], m[4], m[5]].map(x => x.trim().replace(/\s+/g, ' '));
+                if (!q || opts.some(o => !o)) return;
+                let ans = 0;
+                const am = blk.match(/(?:Ans(?:wer)?|उत्तर|Correct)[:\-\s]*\(?([A-Da-d1-4])\)?/i);
+                if (am) {
+                    const token = am[1].toUpperCase();
+                    const idxLetter = ['A', 'B', 'C', 'D'].indexOf(token);
+                    const idxNum = ['1', '2', '3', '4'].indexOf(token);
+                    ans = idxLetter >= 0 ? idxLetter : (idxNum >= 0 ? idxNum : 0);
+                }
+                out.push({
+                    id: 'rx-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5),
+                    subject: subj,
+                    source: 'pdf',
+                    en: { q, options: opts, exp: 'Extracted from PDF text.' },
+                    hi: { q, options: opts, exp: 'PDF टेक्स्ट से निकाला गया।' },
+                    ans
+                });
+            });
+            return out;
+        }
+
+        // =====================================================================
+        // 11. PDF UPLOAD & GUARANTEED 100% LIVE-SAVING EXTRACTION
+        // =====================================================================
+        function formatFileSize(bytes) {
+            if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        async function handlePdfFile(file) {
+            if (!file) return;
+            if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+                toast(state.lang === 'hi' ? 'कृपया केवल .pdf फ़ाइल चुनें।' : 'Please select a valid .pdf file.', 'warning');
+                return;
+            }
+            if (typeof window.pdfjsLib === 'undefined') {
+                toast(state.lang === 'hi' ? 'PDF.js लोड हो रहा है, कृपया 2 सेकंड बाद पुनः प्रयास करें।' : 'PDF engine loading, please try again in a moment.', 'warning');
+                return;
+            }
+
+            try {
+                const buf = await file.arrayBuffer();
+                let doc = null;
+                try {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    doc = await window.pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+                } catch (workerErr) {
+                    doc = await window.pdfjsLib.getDocument({ data: buf.slice(0), disableWorker: true }).promise;
+                }
+
+                state.pdfDoc = doc;
+                state.pdfName = file.name;
+                document.getElementById('pdf-name').textContent = file.name;
+                document.getElementById('pdf-meta').textContent = `${doc.numPages} ${state.lang === 'hi' ? 'पेज' : 'pages'} • ${formatFileSize(file.size)}`;
+                const fromEl = document.getElementById('pdf-from');
+                const toEl = document.getElementById('pdf-to');
+                fromEl.value = 1; fromEl.max = doc.numPages;
+                toEl.value = doc.numPages; toEl.max = doc.numPages;
+
+                document.getElementById('pdf-config').classList.remove('hidden');
+                toast(state.lang === 'hi' ? `PDF लोड हो गई (${doc.numPages} पेज)।` : `PDF loaded (${doc.numPages} pages).`, 'success');
+            } catch (err) {
+                console.error('PDF load error:', err);
+                toast(state.lang === 'hi' ? 'PDF पढ़ने में त्रुटि।' : 'Could not read PDF file.', 'error');
+            }
+        }
+
+        function splitChunks(text, maxLen) {
+            const limit = maxLen || 2500;
+            const chunks = [];
+            let cur = '';
+            text.split(/\n+/).forEach(line => {
+                if ((cur.length + line.length + 1) > limit && cur.length > 0) {
+                    chunks.push(cur.trim());
+                    cur = line;
+                } else {
+                    cur += (cur ? '\n' : '') + line;
+                }
+            });
+            if (cur.trim()) chunks.push(cur.trim());
+            return chunks;
+        }
+
+        function appendPdfLog(msg, tone) {
+            const logEl = document.getElementById('pdf-live-log');
+            if (!logEl) return;
+            const color = tone === 'ok' ? 'text-emerald-300' : tone === 'warn' ? 'text-amber-300' : 'text-slate-300';
+            const line = document.createElement('div');
+            line.className = color;
+            line.textContent = '• ' + msg;
+            logEl.appendChild(line);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        async function extractPdf() {
+            if (!state.pdfDoc) return;
+            const total = state.pdfDoc.numPages;
+            let from = Math.max(1, parseInt(document.getElementById('pdf-from').value, 10) || 1);
+            let to = Math.min(total, parseInt(document.getElementById('pdf-to').value, 10) || total);
+            if (from > to) [from, to] = [to, from];
+
+            const mode = document.getElementById('pdf-mode').value;
+            const subjTag = document.getElementById('pdf-subject').value;
+            const btn = document.getElementById('pdf-extract-btn');
+            const stopBtn = document.getElementById('pdf-stop-btn');
+            const prog = document.getElementById('pdf-progress');
+            const pLabel = document.getElementById('pdf-prog-label');
+            const pPct = document.getElementById('pdf-prog-pct');
+            const pBar = document.getElementById('pdf-prog-bar');
+            const pCount = document.getElementById('pdf-prog-count');
+            const logEl = document.getElementById('pdf-live-log');
+
+            state.pdfCancelled = false;
+            state.lastPdfSaved = [];
+            btn.disabled = true;
+            stopBtn.classList.remove('hidden');
+            prog.classList.remove('hidden');
+            logEl.innerHTML = '';
+            pBar.style.width = '5%'; pPct.textContent = '5%'; pCount.textContent = '';
+
+            let sessionSavedCount = 0;
+            let textAll = '';
+            const scanned = [];
+
+            const saveChunkLive = (items, label) => {
+                if (!items || items.length === 0) return 0;
+                const newlySaved = saveAndSyncQuestions(items, 'pdf');
+                if (newlySaved.length > 0) {
+                    state.lastPdfSaved = [...state.lastPdfSaved, ...newlySaved];
+                    sessionSavedCount += newlySaved.length;
+                    renderPdfResults();
+                }
+                pCount.textContent = state.lang === 'hi'
+                    ? `${label} — ${sessionSavedCount} प्रश्न लोकल सेव हुए`
+                    : `${label} — ${sessionSavedCount} questions saved locally`;
+                return newlySaved.length;
+            };
+
+            try {
+                const countPages = to - from + 1;
+                appendPdfLog(`Reading pages ${from}–${to}...`);
+                for (let p = from; p <= to; p++) {
+                    if (state.pdfCancelled) break;
+                    const pct = Math.round(((p - from + 1) / countPages) * 25);
+                    pBar.style.width = pct + '%'; pPct.textContent = pct + '%';
+                    pLabel.textContent = state.lang === 'hi' ? `पेज ${p}/${to} पढ़ा जा रहा है...` : `Reading page ${p} of ${to}...`;
+                    const page = await state.pdfDoc.getPage(p);
+                    const tc = await page.getTextContent();
+                    const str = tc.items.map(it => it.str).join(' ').trim();
+                    if (str.length < 40) scanned.push({ p, page });
+                    else textAll += `\n--- Page ${p} ---\n${str}`;
+                }
+
+                const chunks = textAll.trim() ? splitChunks(textAll, 2500) : [];
+                const totalTasks = Math.max(1, chunks.length + scanned.length);
+                let done = 0;
+
+                const modeInst = mode === 'mcq'
+                    ? 'Extract EVERY existing MCQ from this content without skipping any.'
+                    : 'Generate ICAR T-3/T-4 exam-level MCQs covering all key facts in these notes.';
+                const subjInst = subjTag === 'AUTO'
+                    ? 'Classify subject strictly as one of: "General Knowledge", "Mathematics", "General Science", "Social Science", "IT / Computer Science".'
+                    : `Set subject strictly to "${subjTag}".`;
+
+                for (let i = 0; i < chunks.length; i++) {
+                    if (state.pdfCancelled) break;
+                    const chunkLabel = `Chunk ${i + 1}/${chunks.length}`;
+                    pLabel.textContent = state.lang === 'hi' ? `खंड ${i + 1}/${chunks.length} प्रोसेस हो रहा है...` : `Processing ${chunkLabel}...`;
+                    try {
+                        let chunkItems = await callGeminiMCQs([{ text: `${modeInst}\n${subjInst}\nProvide BOTH English (en) and Hindi (hi).\n\nContent:\n"""\n${chunks[i]}\n"""` }], subjTag, 25000);
+                        if (chunkItems.length === 0) chunkItems = regexFallbackParse(chunks[i], subjTag);
+                        const savedNow = saveChunkLive(chunkItems, chunkLabel);
+                        appendPdfLog(`${chunkLabel}: ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
+                    } catch (e) {
+                        if (state.pdfCancelled) break;
+                        const rxItems = regexFallbackParse(chunks[i], subjTag);
+                        const savedNow = saveChunkLive(rxItems, chunkLabel);
+                        appendPdfLog(`${chunkLabel} (offline fallback): ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
+                    }
+                    done++;
+                    const pct = 25 + Math.round((done / totalTasks) * 70);
+                    pBar.style.width = pct + '%'; pPct.textContent = pct + '%';
+                }
+
+                for (let i = 0; i < scanned.length; i++) {
+                    if (state.pdfCancelled) break;
+                    const sp = scanned[i];
+                    const scanLabel = `Scanned Page ${sp.p}`;
+                    pLabel.textContent = state.lang === 'hi' ? `स्कैन पेज ${sp.p} पढ़ा जा रहा है...` : `Reading ${scanLabel}...`;
+                    try {
+                        const vp = sp.page.getViewport({ scale: 1.2 });
+                        const c = document.createElement('canvas');
+                        c.width = vp.width; c.height = vp.height;
+                        await sp.page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                        const b64 = c.toDataURL('image/jpeg', 0.7).split(',')[1];
+                        const res = await callGeminiMCQs([
+                            { text: `${modeInst}\n${subjInst}\nRead this scanned page and output bilingual (en & hi) MCQs.` },
+                            { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                        ], subjTag, 25000);
+                        const savedNow = saveChunkLive(res, scanLabel);
+                        appendPdfLog(`${scanLabel}: ${savedNow} question(s) saved`, savedNow > 0 ? 'ok' : 'warn');
+                    } catch (e) {
+                        if (!state.pdfCancelled) appendPdfLog(`${scanLabel}: skipped (timeout/error)`, 'warn');
+                    }
+                    done++;
+                    const pct = 25 + Math.round((done / totalTasks) * 70);
+                    pBar.style.width = pct + '%'; pPct.textContent = pct + '%';
+                }
+            } catch (err) {
+                console.error('PDF extraction error:', err);
+                appendPdfLog('Completed with partial error — all extracted questions were kept.', 'warn');
+            } finally {
+                pBar.style.width = '100%';
+                pPct.textContent = '100%';
+                pLabel.textContent = state.pdfCancelled
+                    ? (state.lang === 'hi' ? 'रोका गया — निकाले गए प्रश्न सुरक्षित हैं!' : 'Stopped — extracted questions kept!')
+                    : (state.lang === 'hi' ? 'पूर्ण हुआ!' : 'Extraction Complete!');
+                appendPdfLog(`Done: ${sessionSavedCount} question(s) saved locally! (Total in Bank: ${state.questions.length})`, 'ok');
+
+                btn.disabled = false;
+                stopBtn.classList.add('hidden');
+                state.activeAbortCtrl = null;
+                updateBadges();
+                renderCurrentTabSafely();
+                if (state.lastPdfSaved.length > 0) {
+                    renderPdfResults();
+                    toast(state.lang === 'hi'
+                        ? `✅ ${sessionSavedCount} प्रश्न निकाले गए और लोकल सेव हो गए! (कुल: ${state.questions.length})`
+                        : `✅ ${sessionSavedCount} questions extracted & saved locally! (Total: ${state.questions.length})`, 'success');
+                } else {
+                    toast(state.lang === 'hi' ? 'इस PDF से कोई नया प्रश्न नहीं मिला।' : 'No new questions could be extracted from this PDF.', 'warning');
+                }
+            }
+        }
+
+        function renderPdfResults() {
+            const box = document.getElementById('pdf-result-box');
+            const list = document.getElementById('pdf-result-list');
+            if (state.lastPdfSaved.length === 0) { box.classList.add('hidden'); return; }
+
+            document.getElementById('pdf-result-banner').textContent = state.lang === 'hi'
+                ? `✅ ${state.lastPdfSaved.length} प्रश्न निकाले गए और लोकल प्रश्न बैंक में सेव हो गए! (कुल: ${state.questions.length})`
+                : `✅ ${state.lastPdfSaved.length} questions extracted & saved locally to Question Bank! (Total: ${state.questions.length})`;
+
+            const labels = ['A', 'B', 'C', 'D'];
+            list.innerHTML = state.lastPdfSaved.map((q, idx) => {
+                const l = q[state.lang] || q.en;
+                return `
+                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/20 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">${esc(subjLabel(q.subject))}</span>
+                                    <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">✓ ${esc(t('badgeSaved'))}</span>
+                                </div>
+                                <p class="text-sm font-bold text-slate-900">Q${idx + 1}. ${esc(l.q)}</p>
+                            </div>
+                            <button type="button" data-action="pdf-rem-q" data-qid="${esc(q.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 shrink-0">${esc(t('btnRemove'))}</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${l.options.map((o, oi) => `<div class="text-xs px-2.5 py-1 rounded border ${oi === q.ans ? 'bg-emerald-100 border-emerald-300 text-emerald-900 font-bold' : 'bg-white border-slate-200 text-slate-600'}">${labels[oi]}. ${esc(o)}</div>`).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+            box.classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // 12. AI GENERATOR
+        // =====================================================================
+        async function runAiGenerator() {
+            let subj, count, prompt;
+            if (state.aiMode === 'topic') {
+                subj = document.getElementById('ai-topic-subj').value;
+                count = parseInt(document.getElementById('ai-topic-count').value, 10) || 10;
+                const topic = document.getElementById('ai-topic-input').value.trim();
+                if (!topic) { toast(state.lang === 'hi' ? 'कृपया टॉपिक लिखें।' : 'Please enter a topic.', 'warning'); return; }
+                prompt = `Generate exactly ${count} ICAR T-3/T-4 exam-level MCQs for Subject: "${subj}", Topic: "${topic}". Provide BOTH English (en) and Hindi (hi).`;
+            } else {
+                subj = document.getElementById('ai-notes-subj').value;
+                count = parseInt(document.getElementById('ai-notes-count').value, 10) || 10;
+                const notes = document.getElementById('ai-notes-input').value.trim();
+                if (notes.length < 20) { toast(state.lang === 'hi' ? 'कृपया नोट्स पेस्ट करें।' : 'Please paste at least 20 characters.', 'warning'); return; }
+                prompt = `Create exactly ${count} ICAR T-3/T-4 MCQs from these notes for Subject: "${subj}". Provide BOTH English (en) and Hindi (hi).\n\nNotes:\n"""\n${notes.slice(0, 6000)}\n"""`;
+            }
+
+            const btn = document.getElementById('ai-generate-btn');
+            const st = document.getElementById('ai-status');
+            btn.disabled = true;
+            st.textContent = state.lang === 'hi' ? 'AI प्रश्न बना रहा है...' : 'Generating bilingual MCQs...';
+            st.classList.remove('hidden');
+
+            try {
+                const items = await callGeminiMCQs([{ text: prompt }], subj, 25000);
+                if (items.length === 0) throw new Error('Empty response');
+                const saved = saveAndSyncQuestions(items, 'ai');
+                state.lastAiSaved = saved.length > 0 ? saved : items.map(q => normalizeQuestion(q, 'ai')).filter(Boolean);
+                renderAiResults();
+                toast(state.lang === 'hi' ? `✅ ${saved.length} प्रश्न बनाए गए और लोकल सेव हो गए!` : `✅ ${saved.length} MCQs generated & saved locally!`, 'success');
+            } catch (err) {
+                console.error(err);
+                toast(state.lang === 'hi' ? 'AI प्रश्न बनाने में त्रुटि।' : 'Failed to generate MCQs. Try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                st.classList.add('hidden');
+            }
+        }
+
+        function renderAiResults() {
+            const box = document.getElementById('ai-result-box');
+            const list = document.getElementById('ai-result-list');
+            if (state.lastAiSaved.length === 0) { box.classList.add('hidden'); return; }
+            document.getElementById('ai-result-banner').textContent = state.lang === 'hi'
+                ? `✅ ${state.lastAiSaved.length} AI प्रश्न लोकल बैंक में सेव हो गए! (कुल: ${state.questions.length})`
+                : `✅ ${state.lastAiSaved.length} AI questions saved locally! (Total: ${state.questions.length})`;
+            const labels = ['A', 'B', 'C', 'D'];
+            list.innerHTML = state.lastAiSaved.map((q, i) => {
+                const l = q[state.lang] || q.en;
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">${esc(subjLabel(q.subject))}</span>
+                            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">✓ ${esc(t('badgeSaved'))}</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-900">Q${i + 1}. ${esc(l.q)}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${l.options.map((o, oi) => `<div class="text-xs px-2.5 py-1 rounded border ${oi === q.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-white border-slate-200 text-slate-600'}">${labels[oi]}. ${esc(o)}</div>`).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+            box.classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // 13. QUESTION BANK, REVISION BANK & SETTINGS
+        // =====================================================================
+        function renderBank() {
+            const qText = (document.getElementById('bank-search') ? document.getElementById('bank-search').value : '').trim().toLowerCase();
+            const subj = document.getElementById('bank-filter-subj') ? document.getElementById('bank-filter-subj').value : 'ALL';
+            const src = document.getElementById('bank-filter-src') ? document.getElementById('bank-filter-src').value : 'all';
+
+            const filtered = state.questions.filter(q => {
+                const okSubj = subj === 'ALL' || q.subject === subj;
+                const okSrc = src === 'all' || q.source === src;
+                if (!qText) return okSubj && okSrc;
+                const hay = (q.en.q + ' ' + q.hi.q + ' ' + q.subject).toLowerCase();
+                return okSubj && okSrc && hay.includes(qText);
+            });
+
+            document.getElementById('bank-count').textContent = state.lang === 'hi'
+                ? `कुल ${state.questions.length} में से ${filtered.length} प्रश्न`
+                : `Showing ${filtered.length} of ${state.questions.length} questions`;
+
+            const list = document.getElementById('bank-list');
+            if (filtered.length === 0) {
+                list.innerHTML = `<p class="text-center py-10 text-sm text-slate-400">${esc(t('noBankMatch'))}</p>`;
+                return;
+            }
+
+            const labels = ['A', 'B', 'C', 'D'];
+            list.innerHTML = filtered.map(q => {
+                const l = q[state.lang] || q.en;
+                const srcBadge = q.source === 'pdf'
+                    ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">PDF</span>'
+                    : q.source === 'ai'
+                        ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">AI</span>'
+                        : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600">Built-in</span>';
+
+                return `
+                    <details class="rounded-xl border border-slate-200 bg-slate-50/50 open:bg-white open:shadow-sm transition">
+                        <summary class="flex items-start justify-between gap-3 p-4 cursor-pointer list-none">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700">${esc(subjLabel(q.subject))}</span>
+                                    ${srcBadge}
+                                </div>
+                                <p class="text-sm font-semibold text-slate-900">${esc(l.q)}</p>
+                            </div>
+                            <button type="button" data-action="bank-del-q" data-qid="${esc(q.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0">✕</button>
+                        </summary>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                ${l.options.map((o, oi) => `<div class="text-xs px-3 py-1.5 rounded-lg border ${oi === q.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}">${labels[oi]}. ${esc(o)}</div>`).join('')}
+                            </div>
+                            ${l.exp ? `<p class="text-xs text-slate-600"><strong>${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                        </div>
+                    </details>`;
+            }).join('');
+        }
+
+        function renderRevision() {
+            const revIds = getValidRevisionIds();
+            const weak = state.questions.filter(q => revIds.includes(q.id));
+            document.getElementById('rev-start-btn').disabled = weak.length === 0;
+            const list = document.getElementById('rev-list');
+            if (weak.length === 0) {
+                list.innerHTML = `<div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500">${esc(t('revEmpty'))}</div>`;
+                return;
+            }
+            const labels = ['A', 'B', 'C', 'D'];
+            list.innerHTML = weak.map(q => {
+                const l = q[state.lang] || q.en;
+                const mistakes = state.revision[q.id] || 1;
+                return `
+                    <div class="p-5 rounded-xl bg-rose-50/40 border border-rose-200 space-y-2.5">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700">${esc(subjLabel(q.subject))}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">${mistakes}x ${state.lang === 'hi' ? 'गलत' : 'wrong'}</span>
+                            </div>
+                            <button type="button" data-action="rev-mastered" data-qid="${esc(q.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${esc(t('btnMastered'))}</button>
+                        </div>
+                        <p class="text-sm font-bold text-slate-900">${esc(l.q)}</p>
+                        <p class="text-xs font-semibold text-emerald-700">${labels[q.ans]}. ${esc(l.options[q.ans])}</p>
+                        ${l.exp ? `<p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200"><strong>${esc(t('expLabel'))}</strong> ${esc(l.exp)}</p>` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        function renderSettings() {
+            const isEn = state.lang === 'en';
+            document.getElementById('set-lang-en').className = isEn
+                ? 'p-4 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left transition flex items-center justify-between shadow-sm'
+                : 'p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-left transition flex items-center justify-between';
+            document.getElementById('set-lang-hi').className = !isEn
+                ? 'p-4 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-left transition flex items-center justify-between shadow-sm'
+                : 'p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-left transition flex items-center justify-between';
+            document.getElementById('chk-en').style.visibility = isEn ? 'visible' : 'hidden';
+            document.getElementById('chk-hi').style.visibility = !isEn ? 'visible' : 'hidden';
+
+            document.getElementById('set-time-per-q').value = String(state.timePerQ);
+            document.getElementById('set-neg-mark').value = String(state.negMark);
+
+            const apiInput = document.getElementById('geminiApiKeyInput');
+            if (apiInput && document.activeElement !== apiInput) {
+                apiInput.value = state.apiKey || '';
+            }
+            const apiBadge = document.getElementById('api-key-status');
+            if (apiBadge) {
+                const hasKey = Boolean(state.apiKey);
+                apiBadge.textContent = hasKey ? t('apiStatusActive') : t('apiStatusDefault');
+                apiBadge.className = hasKey
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+                    : 'px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+            }
+
+            const total = state.questions.length;
+            const custom = state.questions.filter(q => q.source !== 'builtin').length;
+            document.getElementById('set-total').textContent = total;
+            document.getElementById('set-builtin').textContent = total - custom;
+            document.getElementById('set-custom').textContent = custom;
+            document.getElementById('set-engine-badge').textContent = state.storageEngine + ' Active';
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify({ version: 6, questions: state.questions }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `icar_question_bank_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast(state.lang === 'hi' ? 'JSON बैकअप डाउनलोड हो गया!' : 'JSON backup exported!', 'success');
+        }
+
+        // =====================================================================
+        // 14. CENTRAL DELEGATED ACTION HANDLER
+        // =====================================================================
+        function handleDelegatedAction(action, btn, e) {
+            if (action === 'toggle-lang') {
+                setLang(state.lang === 'en' ? 'hi' : 'en');
+            } else if (action === 'set-lang-en') {
+                setLang('en');
+            } else if (action === 'set-lang-hi') {
+                setLang('hi');
+            } else if (action === 'modal-cancel') {
+                closeConfirm();
+            } else if (action === 'modal-ok') {
+                const fn = modalCb;
+                closeConfirm();
+                if (typeof fn === 'function') fn();
+            } else if (action === 'dash-start') {
+                const pool = getPool('dash-subject', 'dash-source');
+                const cntVal = document.getElementById('dash-count').value;
+                const count = cntVal === 'ALL' ? pool.length : Math.min(pool.length, parseInt(cntVal, 10) || 20);
+                startExam(shuffle(pool).slice(0, count), `${subjLabel(document.getElementById('dash-subject').value)} (${count}Q)`);
+            } else if (action === 'setup-start') {
+                const pool = getPool('setup-subject', 'setup-source');
+                const cntVal = document.getElementById('setup-count').value;
+                const count = cntVal === 'ALL' ? pool.length : Math.min(pool.length, parseInt(cntVal, 10) || 20);
+                startExam(shuffle(pool).slice(0, count), `${subjLabel(document.getElementById('setup-subject').value)} (${count}Q)`);
+            } else if (action === 'res-again') {
+                document.getElementById('test-results-view').classList.add('hidden');
+                document.getElementById('test-idle-view').classList.remove('hidden');
+                renderTestSetupInfo();
+            } else if (action === 'cbt-opt') {
+                if (!state.exam) return;
+                state.exam.states[state.exam.idx].selected = parseInt(btn.getAttribute('data-opt'), 10);
+                renderExamQuestion();
+            } else if (action === 'cbt-jump') {
+                if (!state.exam) return;
+                state.exam.idx = parseInt(btn.getAttribute('data-idx'), 10) || 0;
+                renderExamQuestion();
+                const drawer = document.getElementById('cbt-palette-drawer');
+                if (drawer) drawer.classList.add('hidden');
+            } else if (action === 'cbt-open-palette') {
+                const drawer = document.getElementById('cbt-palette-drawer');
+                if (drawer) drawer.classList.remove('hidden');
+            } else if (action === 'cbt-close-palette') {
+                const drawer = document.getElementById('cbt-palette-drawer');
+                if (drawer) drawer.classList.add('hidden');
+            } else if (action === 'api-toggle-vis') {
+                const inp = document.getElementById('geminiApiKeyInput');
+                if (!inp) return;
+                const isPass = inp.type === 'password';
+                inp.type = isPass ? 'text' : 'password';
+                btn.textContent = isPass ? t('btnHide') : t('btnShow');
+            } else if (action === 'api-save') {
+                const inp = document.getElementById('geminiApiKeyInput');
+                state.apiKey = inp ? inp.value.trim() : '';
+                safeSet(KEYS.API_KEY, state.apiKey);
+                renderSettings();
+                toast(state.apiKey
+                    ? (state.lang === 'hi' ? 'Gemini API Key सेव हो गई!' : 'Gemini API Key saved!')
+                    : (state.lang === 'hi' ? 'API Key साफ़ कर दी गई।' : 'API Key cleared.'), 'success');
+            } else if (action === 'api-clear') {
+                state.apiKey = '';
+                safeSet(KEYS.API_KEY, '');
+                const inp = document.getElementById('geminiApiKeyInput');
+                if (inp) inp.value = '';
+                renderSettings();
+                toast(state.lang === 'hi' ? 'API Key हटा दी गई।' : 'API Key cleared.', 'info');
+            } else if (action === 'api-test') {
+                const inp = document.getElementById('geminiApiKeyInput');
+                const keyToTest = (inp && inp.value.trim()) || state.apiKey;
+                if (!keyToTest) {
+                    toast(state.lang === 'hi' ? 'कृपया पहले API Key दर्ज करें।' : 'Please enter an API Key first.', 'warning');
+                    return;
+                }
+                btn.disabled = true;
+                fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
+                }).then(res => {
+                    if (res.ok) {
+                        state.apiKey = keyToTest;
+                        safeSet(KEYS.API_KEY, state.apiKey);
+                        renderSettings();
+                        toast(state.lang === 'hi' ? '✅ API Key सही है और सेव हो गई!' : '✅ API Key is valid and saved!', 'success');
+                    } else {
+                        toast(state.lang === 'hi' ? `❌ अमान्य API Key (HTTP ${res.status})` : `❌ Invalid API Key (HTTP ${res.status})`, 'error');
+                    }
+                }).catch(() => {
+                    toast(state.lang === 'hi' ? 'नेटवर्क त्रुटि: API Key टेस्ट नहीं हो सकी।' : 'Network error: Could not test API Key.', 'error');
+                }).finally(() => {
+                    btn.disabled = false;
+                });
+            } else if (action === 'cbt-prev') {
+                if (state.exam && state.exam.idx > 0) { state.exam.idx--; renderExamQuestion(); }
+            } else if (action === 'cbt-clear') {
+                if (!state.exam) return;
+                state.exam.states[state.exam.idx].selected = null;
+                state.exam.states[state.exam.idx].marked = false;
+                renderExamQuestion();
+            } else if (action === 'cbt-mark') {
+                if (!state.exam) return;
+                state.exam.states[state.exam.idx].marked = true;
+                if (state.exam.idx < state.exam.questions.length - 1) state.exam.idx++;
+                renderExamQuestion();
+            } else if (action === 'cbt-next') {
+                if (!state.exam) return;
+                if (state.exam.idx < state.exam.questions.length - 1) { state.exam.idx++; renderExamQuestion(); }
+                else promptSubmitExam();
+            } else if (action === 'cbt-submit') {
+                promptSubmitExam();
+            } else if (action === 'cbt-cancel') {
+                openConfirm(
+                    state.lang === 'hi' ? 'परीक्षा रद्द करें?' : 'Cancel Exam?',
+                    state.lang === 'hi'
+                        ? 'क्या आप वाकई यह परीक्षा रद्द करना चाहते हैं? आपके उत्तर हटा दिए जाएंगे और हिस्ट्री या रिवीजन बैंक में सेव नहीं होंगे।'
+                        : 'Are you sure you want to cancel this exam? Your answers will be discarded and will NOT be saved to history or Revision Bank.',
+                    state.lang === 'hi' ? 'हाँ, रद्द करें' : 'Yes, Cancel Exam',
+                    cancelExam,
+                    true,
+                    state.lang === 'hi' ? 'परीक्षा जारी रखें' : 'Continue Exam'
+                );
+            } else if (action === 'pdf-clear-file') {
+                state.pdfDoc = null; state.pdfName = '';
+                document.getElementById('pdf-config').classList.add('hidden');
+            } else if (action === 'pdf-extract') {
+                extractPdf();
+            } else if (action === 'pdf-stop') {
+                state.pdfCancelled = true;
+                if (state.activeAbortCtrl) state.activeAbortCtrl.abort();
+                toast(state.lang === 'hi' ? 'रोका जा रहा है — निकाले गए प्रश्न सुरक्षित रहेंगे।' : 'Stopping — keeping all extracted questions.', 'info');
+            } else if (action === 'pdf-test-now') {
+                if (state.lastPdfSaved.length > 0) startExam(state.lastPdfSaved, 'PDF Practice Test');
+            } else if (action === 'pdf-rem-q') {
+                const qid = btn.getAttribute('data-qid');
+                state.questions = state.questions.filter(x => x.id !== qid);
+                state.lastPdfSaved = state.lastPdfSaved.filter(x => x.id !== qid);
+                delete state.revision[qid];
+                safeSet(KEYS.QUESTIONS, state.questions);
+                safeSet(KEYS.REVISION, state.revision);
+                updateBadges();
+                renderPdfResults();
+                toast(state.lang === 'hi' ? 'प्रश्न हटाया गया।' : 'Question removed.', 'info');
+            } else if (action === 'ai-mode-topic') {
+                state.aiMode = 'topic';
+                document.getElementById('ai-mode-topic').className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
+                document.getElementById('ai-mode-notes').className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+                document.getElementById('ai-topic-panel').classList.remove('hidden');
+                document.getElementById('ai-notes-panel').classList.add('hidden');
+            } else if (action === 'ai-mode-notes') {
+                state.aiMode = 'notes';
+                document.getElementById('ai-mode-notes').className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
+                document.getElementById('ai-mode-topic').className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+                document.getElementById('ai-notes-panel').classList.remove('hidden');
+                document.getElementById('ai-topic-panel').classList.add('hidden');
+            } else if (action === 'ai-generate') {
+                runAiGenerator();
+            } else if (action === 'ai-test-now') {
+                if (state.lastAiSaved.length > 0) startExam(state.lastAiSaved, 'AI Generated Test');
+            } else if (action === 'export-json') {
+                exportJSON();
+            } else if (action === 'bank-del-q') {
+                e.preventDefault(); e.stopPropagation();
+                const qid = btn.getAttribute('data-qid');
+                state.questions = state.questions.filter(x => x.id !== qid);
+                delete state.revision[qid];
+                safeSet(KEYS.QUESTIONS, state.questions);
+                safeSet(KEYS.REVISION, state.revision);
+                updateBadges();
+                renderBank();
+                toast(state.lang === 'hi' ? 'प्रश्न हटाया गया।' : 'Question deleted.', 'info');
+            } else if (action === 'rev-start') {
+                const weak = state.questions.filter(q => getValidRevisionIds().includes(q.id));
+                if (weak.length > 0) startExam(shuffle(weak), state.lang === 'hi' ? 'रिवीजन टेस्ट' : 'Revision Test');
+            } else if (action === 'rev-mastered') {
+                const qid = btn.getAttribute('data-qid');
+                delete state.revision[qid];
+                safeSet(KEYS.REVISION, state.revision);
+                updateBadges();
+                renderRevision();
+                toast(state.lang === 'hi' ? 'प्रश्न रिवीजन बैंक से हटाया गया।' : 'Marked as mastered!', 'success');
+            } else if (action === 'set-clear-custom') {
+                openConfirm(t('btnClearCustom'), state.lang === 'hi' ? 'सभी PDF और AI कस्टम प्रश्न हटाएं?' : 'Remove all PDF & AI custom questions?', t('btnClearCustom'), () => {
+                    state.questions = state.questions.filter(q => q.source === 'builtin');
+                    state.lastPdfSaved = []; state.lastAiSaved = [];
+                    safeSet(KEYS.QUESTIONS, state.questions);
+                    updateBadges(); renderSettings();
+                    toast(state.lang === 'hi' ? 'कस्टम प्रश्न हटाए गए।' : 'Custom questions cleared.', 'info');
+                }, true);
+            } else if (action === 'set-reset-history') {
+                openConfirm(t('btnResetHistory'), state.lang === 'hi' ? 'सारा टेस्ट इतिहास रीसेट करें?' : 'Reset all test history?', t('btnResetHistory'), () => {
+                    state.history = [];
+                    safeSet(KEYS.HISTORY, state.history);
+                    renderSettings();
+                    toast(state.lang === 'hi' ? 'टेस्ट इतिहास रीसेट हो गया।' : 'Test history reset.', 'info');
+                }, true);
+            }
+        }
+
+        // =====================================================================
+        // 15. BIND NON-CLICK INPUT / CHANGE / DRAG LISTENERS & BOOT
+        // =====================================================================
+        function bindInputListeners() {
+            document.getElementById('dash-subject').addEventListener('change', renderDashboard);
+            document.getElementById('dash-source').addEventListener('change', renderDashboard);
+            document.getElementById('setup-subject').addEventListener('change', renderTestSetupInfo);
+            document.getElementById('setup-source').addEventListener('change', renderTestSetupInfo);
+
+            document.getElementById('bank-search').addEventListener('input', renderBank);
+            document.getElementById('bank-filter-subj').addEventListener('change', renderBank);
+            document.getElementById('bank-filter-src').addEventListener('change', renderBank);
+
+            document.getElementById('set-time-per-q').addEventListener('change', e => {
+                state.timePerQ = parseInt(e.target.value, 10) || 60;
+                safeSet(KEYS.TIME_PER_Q, state.timePerQ);
+                toast(state.lang === 'hi' ? `प्रति प्रश्न समय ${state.timePerQ} सेकंड सेट हो गया।` : `Time per question set to ${state.timePerQ}s.`, 'success');
+            });
+            document.getElementById('set-neg-mark').addEventListener('change', e => {
+                state.negMark = parseFloat(e.target.value) || 0;
+                safeSet(KEYS.NEG_MARK, state.negMark);
+                toast(state.lang === 'hi' ? `निगेटिव मार्किंग -${state.negMark} सेट हो गई।` : `Negative marking set to -${state.negMark}.`, 'success');
+            });
+
+            // Static PDF file input + drag-and-drop
+            const pdfInput = document.getElementById('pdfFileInput');
+            const dropzone = document.getElementById('pdfDropzone');
+            pdfInput.addEventListener('change', e => {
+                const file = e.target.files && e.target.files[0];
+                if (file) handlePdfFile(file);
+                e.target.value = '';
+            });
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropzone.addEventListener(evtName, e => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-indigo-500', 'bg-indigo-50/70');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropzone.addEventListener(evtName, e => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/70');
+                });
+            });
+            dropzone.addEventListener('drop', e => {
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) handlePdfFile(file);
+            });
+
+            // JSON Import
+            document.getElementById('bankImportInput').addEventListener('change', e => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = ev => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+                        const saved = saveAndSyncQuestions(arr, 'pdf');
+                        if (saved.length === 0) throw new Error('No new valid questions');
+                        toast(state.lang === 'hi' ? `${saved.length} प्रश्न इम्पोर्ट हो गए!` : `Imported ${saved.length} questions!`, 'success');
+                    } catch (err) {
+                        toast(state.lang === 'hi' ? 'अमान्य JSON फ़ाइल।' : 'Invalid JSON file.', 'error');
+                    }
+                    e.target.value = '';
+                };
+                r.readAsText(f);
+            });
+        }
+
+        try {
+            loadStorageSync();
+            bindInputListeners();
+            applyLanguage();
+            switchTab('dashboard');
+            checkIDBAsync();
+        } catch (bootErr) {
+            console.error('Boot error:', bootErr);
+        }
+    });
+    </script>
+</body>
+</html>
