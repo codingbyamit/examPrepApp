@@ -1046,7 +1046,8 @@
             { id: 'Mathematics', en: 'Mathematics', hi: 'गणित (Mathematics)' },
             { id: 'General Science', en: 'General Science', hi: 'सामान्य विज्ञान (General Science)' },
             { id: 'Social Science', en: 'Social Science', hi: 'सामाजिक विज्ञान (Social Science)' },
-            { id: 'IT / Computer Science', en: 'IT / Computer Science', hi: 'कंप्यूटर एवं आईटी (IT)' }
+            { id: 'IT / Computer Science', en: 'IT / Computer Science', hi: 'कंप्यूटर एवं आईटी (IT)' },
+            { id: 'General Agriculture', en: 'General Agriculture', hi: 'सामान्य कृषि विज्ञान (General Agriculture)' }
         ];
 
         const I18N = {
@@ -1224,7 +1225,15 @@
             { id: 'it3', subject: 'IT / Computer Science', source: 'builtin', ans: 2, createdAt: 1700000027, en: { q: 'Which HTTP status code indicates Not Found?', options: ['200', '301', '404', '500'], exp: 'HTTP 404 means the requested resource was not found.' }, hi: { q: 'कौन सा HTTP स्टेटस कोड Not Found दर्शाता है?', options: ['200', '301', '404', '500'], exp: 'HTTP 404 का अर्थ Not Found होता है।' } },
             { id: 'it4', subject: 'IT / Computer Science', source: 'builtin', ans: 0, createdAt: 1700000028, en: { q: 'A table in 2NF must be in 1NF and have no:', options: ['Partial Dependency', 'Transitive Dependency', 'Multivalued Dependency', 'Foreign Keys'], exp: '2NF eliminates partial dependencies.' }, hi: { q: '2NF में होने के लिए टेबल को 1NF में होना चाहिए और उसमें कोई ______ न हो:', options: ['आंशिक निर्भरता (Partial Dependency)', 'संक्रामक निर्भरता', 'बहुमान निर्भरता', 'फॉरेन की'], exp: '2NF आंशिक निर्भरता (Partial Dependency) को हटाता है।' } },
             { id: 'it5', subject: 'IT / Computer Science', source: 'builtin', ans: 1, createdAt: 1700000029, en: { q: 'Which layer of the OSI model handles routing of packets?', options: ['Data Link Layer', 'Network Layer', 'Transport Layer', 'Session Layer'], exp: 'The Network Layer (Layer 3) handles IP addressing and routing.' }, hi: { q: 'OSI मॉडल की कौन सी लेयर पैकेट रूटिंग करती है?', options: ['डेटा लिंक लेयर', 'नेटवर्क लेयर', 'ट्रांसपोर्ट लेयर', 'सेशन लेयर'], exp: 'नेटवर्क लेयर (लेयर 3) पैकेट रूटिंग का कार्य करती है।' } },
-            { id: 'it6', subject: 'IT / Computer Science', source: 'builtin', ans: 0, createdAt: 1700000030, en: { q: 'Which SQL command removes a table and its structure completely?', options: ['DROP TABLE', 'DELETE TABLE', 'TRUNCATE TABLE', 'REMOVE TABLE'], exp: 'DROP TABLE deletes both the data and table schema.' }, hi: { q: 'टेबल और उसकी संरचना को पूरी तरह हटाने के लिए किस SQL कमांड का उपयोग होता है?', options: ['DROP TABLE', 'DELETE TABLE', 'TRUNCATE TABLE', 'REMOVE TABLE'], exp: 'DROP TABLE डेटा और संरचना दोनों को हटा देता है।' } }
+            { id: 'it6', subject: 'IT / Computer Science', source: 'builtin', ans: 0, createdAt: 1700000030, en: { q: 'Which SQL command removes a table and its structure completely?', options: ['DROP TABLE', 'DELETE TABLE', 'TRUNCATE TABLE', 'REMOVE TABLE'], exp: 'DROP TABLE deletes both the data and table schema.' }, hi: { q: 'टेबल और उसकी संरचना को पूरी तरह हटाने के लिए किस SQL कमांड का उपयोग होता है?', options: ['DROP TABLE', 'DELETE TABLE', 'TRUNCATE TABLE', 'REMOVE TABLE'], exp: 'DROP TABLE डेटा और संरचना दोनों को हटा देता है।' } },
+
+            // General Agriculture (6)
+            { id: 'ag1', subject: 'General Agriculture', source: 'builtin', ans: 2, createdAt: 1700000031, en: { q: 'What is the percentage of Nitrogen (N) in Urea fertilizer?', options: ['21% N', '33% N', '46% N', '60% N'], exp: 'Urea contains 46% Nitrogen, making it the most widely used nitrogenous fertilizer in India.' }, hi: { q: 'यूरिया (Urea) उर्वरक में नाइट्रोजन (N) की प्रतिशत मात्रा कितनी होती है?', options: ['21% N', '33% N', '46% N', '60% N'], exp: 'यूरिया में 46% नाइट्रोजन होता है, जो भारत में सर्वाधिक उपयोग होने वाला नाइट्रोजन उर्वरक है।' } },
+            { id: 'ag2', subject: 'General Agriculture', source: 'builtin', ans: 1, createdAt: 1700000032, en: { q: 'Which gas is released during the ripening of fruits and is known as the ripening hormone?', options: ['Auxin', 'Ethylene', 'Gibberellin', 'Cytokinin'], exp: 'Ethylene (C2H4) is a gaseous plant hormone responsible for fruit ripening.' }, hi: { q: 'फलों के पकने के दौरान कौन सी गैस निकलती है जिसे पकने वाला हार्मोन कहा जाता है?', options: ['ऑक्सिन', 'एथिलीन (Ethylene)', 'जिबरेलिन', 'साइटोकाइनिन'], exp: 'एथिलीन (C2H4) एक गैसीय पादप हार्मोन है जो फलों को पकाने में सहायक है।' } },
+            { id: 'ag3', subject: 'General Agriculture', source: 'builtin', ans: 0, createdAt: 1700000033, en: { q: 'Khaira disease in paddy (rice) is caused by the deficiency of which micronutrient?', options: ['Zinc (Zn)', 'Iron (Fe)', 'Boron (B)', 'Manganese (Mn)'], exp: 'Khaira disease in rice is caused by Zinc deficiency and was first reported by Y. L. Nene.' }, hi: { q: 'धान (चावल) में खैरा रोग किस सूक्ष्म पोषक तत्व की कमी से होता है?', options: ['जिंक (Zn)', 'आयरन (Fe)', 'बोरॉन (B)', 'मैंगनीज (Mn)'], exp: 'धान का खैरा रोग जिंक (जस्ता) की कमी के कारण होता है।' } },
+            { id: 'ag4', subject: 'General Agriculture', source: 'builtin', ans: 2, createdAt: 1700000034, en: { q: 'Which soil pH range is considered ideal for most agricultural crops?', options: ['3.5 – 4.5', '4.5 – 5.5', '6.0 – 7.5', '8.5 – 9.5'], exp: 'A neutral to slightly acidic pH of 6.0 to 7.5 ensures optimal nutrient availability.' }, hi: { q: 'अधिकांश कृषि फसलों के लिए मिट्टी का आदर्श pH मान कितना माना जाता है?', options: ['3.5 – 4.5', '4.5 – 5.5', '6.0 – 7.5', '8.5 – 9.5'], exp: '6.0 से 7.5 का pH मान अधिकांश फसलों के लिए पोषक तत्वों की उपलब्धता हेतु सर्वोत्तम है।' } },
+            { id: 'ag5', subject: 'General Agriculture', source: 'builtin', ans: 1, createdAt: 1700000035, en: { q: 'The practice of growing two or more crops simultaneously on the same field in a definite row pattern is called:', options: ['Monocropping', 'Intercropping', 'Crop Rotation', 'Shifting Cultivation'], exp: 'Intercropping involves growing two or more crops together in distinct row ratios.' }, hi: { q: 'एक ही खेत में एक साथ दो या दो से अधिक फसलों को निश्चित कतार पैटर्न में उगाने की पद्धति को क्या कहते हैं?', options: ['एकल फसल (Monocropping)', 'अंतराफसल (Intercropping)', 'फसल चक्र', 'झूम खेती'], exp: 'अंतराफसल (Intercropping) में दो या अधिक फसलें एक साथ निश्चित कतारों में उगाई जाती हैं।' } },
+            { id: 'ag6', subject: 'General Agriculture', source: 'builtin', ans: 3, createdAt: 1700000036, en: { q: 'Which method of irrigation has the highest water-use efficiency (around 90–95%)?', options: ['Flood Irrigation', 'Furrow Irrigation', 'Sprinkler Irrigation', 'Drip Irrigation'], exp: 'Drip irrigation delivers water directly to the root zone, minimizing evaporation and runoff losses.' }, hi: { q: 'सिंचाई की किस विधि की जल-उपयोग दक्षता सबसे अधिक (लगभग 90–95%) होती है?', options: ['बाढ़ सिंचाई', 'कुंड सिंचाई', 'फव्वारा (Sprinkler) सिंचाई', 'टपक (Drip) सिंचाई'], exp: 'टपक (ड्रिप) सिंचाई सीधे जड़ क्षेत्र में पानी पहुंचाती है जिससे पानी की बचत सर्वाधिक होती है।' } }
         ];
 
         // =====================================================================
@@ -1450,6 +1459,7 @@
             const ids = SUBJECTS.map(x => x.id);
             if (ids.includes(s)) return s;
             const low = String(s || '').toLowerCase();
+            if (low.includes('agri') || low.includes('कृषि') || low.includes('crop') || low.includes('soil') || low.includes('horti') || low.includes('agro')) return 'General Agriculture';
             if (low.includes('math')) return 'Mathematics';
             if (low.includes('sci') && !low.includes('soc')) return 'General Science';
             if (low.includes('soc') || low.includes('hist') || low.includes('geo')) return 'Social Science';
@@ -1544,7 +1554,11 @@
             }
             if (Array.isArray(savedQ) && savedQ.length > 0) {
                 const valid = savedQ.map(q => normalizeQuestion(q, q.source || 'builtin')).filter(Boolean);
-                if (valid.length > 0) state.questions = valid;
+                if (valid.length > 0) {
+                    const existingIds = new Set(valid.map(q => q.id));
+                    const missingBuiltins = BUILTIN_QUESTIONS.filter(b => !existingIds.has(b.id)).map(q => JSON.parse(JSON.stringify(q)));
+                    state.questions = missingBuiltins.length > 0 ? [...valid, ...missingBuiltins] : valid;
+                }
             }
             const savedRev = safeGet(KEYS.REVISION, {});
             if (savedRev && typeof savedRev === 'object' && !Array.isArray(savedRev)) {
@@ -2866,7 +2880,7 @@
                     ? 'Extract EVERY existing MCQ from this content without skipping any.'
                     : 'Generate ICAR T-3/T-4 exam-level MCQs covering all key facts in these notes.';
                 const subjInst = subjTag === 'AUTO'
-                    ? 'Classify subject strictly as one of: "General Knowledge", "Mathematics", "General Science", "Social Science", "IT / Computer Science".'
+                    ? 'Classify subject strictly as one of: "General Knowledge", "Mathematics", "General Science", "Social Science", "IT / Computer Science", "General Agriculture".'
                     : `Set subject strictly to "${subjTag}".`;
 
                 for (let i = 0; i < chunks.length; i++) {
